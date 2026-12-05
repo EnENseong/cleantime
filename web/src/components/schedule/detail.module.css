@@ -1,0 +1,267 @@
+.front {
+  background: var(--c-label);
+  border: var(--line-strong);
+  border-radius: var(--r-label);
+  box-shadow: var(--shadow-label);
+  overflow: hidden;
+}
+
+.status {
+  margin: 0;
+  padding: 6px 14px;
+  background: var(--c-today);
+  color: var(--c-on-dark);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.status[data-kind='overdue'] {
+  background: var(--c-overdue);
+}
+
+.status[data-kind='upcoming'] {
+  background: var(--c-sub);
+  color: var(--c-ink);
+  border-bottom: 1px solid var(--c-hair);
+}
+
+.status[data-kind='done'] {
+  background: var(--c-done);
+}
+
+.frontBody {
+  padding: 14px;
+}
+
+.frontBody h1 {
+  margin: 0;
+}
+
+.pack {
+  margin: var(--s1) 0 0;
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border-top: var(--line-box);
+}
+
+.meta div {
+  padding: var(--s2) var(--s3);
+  border-right: 1px solid var(--c-hair);
+}
+
+.meta div:last-child {
+  border-right: 0;
+}
+
+.meta dt {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-mute);
+}
+
+.meta dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+
+.meta dd[data-empty='true'] {
+  color: var(--c-mute);
+  font-weight: 500;
+}
+
+/* 모바일: 준비물 → 방법 → 완료 기록. 데스크톱: 준비물 | 방법, 그 아래 기록 */
+.cols {
+  display: grid;
+  gap: var(--s4);
+  margin-top: var(--s5);
+}
+
+.panel {
+  background: var(--c-label);
+  border: var(--line-box);
+  border-radius: var(--r-panel);
+  overflow: hidden;
+}
+
+.panel h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s2);
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--c-sub);
+  border-bottom: var(--line-box);
+  font-size: 16px;
+}
+
+.panel h2 span {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checks label {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: var(--s3);
+  align-items: center;
+  min-height: 52px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--c-hair);
+  cursor: pointer;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.steps label {
+  grid-template-columns: 24px 26px minmax(0, 1fr);
+}
+
+.qty {
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.stepNo {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-today);
+  font-variant-numeric: tabular-nums;
+}
+
+.fine {
+  margin: 0;
+  padding: var(--s3) 14px;
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.fine h3 {
+  margin: 0 0 var(--s1);
+  font-size: 13px;
+  color: var(--c-ink);
+}
+
+.fine ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.logs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logs li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s1) var(--s3);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--c-hair);
+  font-variant-numeric: tabular-nums;
+}
+
+.logs li:last-child {
+  border-bottom: 0;
+}
+
+.logDue {
+  display: block;
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.timing {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.timing[data-kind='early'] {
+  color: var(--c-today);
+}
+
+.timing[data-kind='late'] {
+  color: var(--c-overdue);
+}
+
+.timing[data-kind='onTime'] {
+  color: var(--c-done);
+}
+
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s3);
+  margin: var(--s5) calc(var(--s4) * -1) calc(var(--s6) * -1);
+  padding: var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom, 0px));
+  background: var(--c-ink);
+  color: var(--c-on-dark);
+  /* 검은 막대에서는 버튼 옆면을 어두운 노랑으로 */
+  --key-edge: #a77f00;
+}
+
+/* ‘완료하는 중…’으로 바뀌어도 버튼 폭이 그대로 */
+.dock button {
+  min-width: 152px;
+}
+
+/* 안내 문구가 먼저 줄을 바꿔 버튼이 옆에 남는다(막대가 두 줄로 늘지 않게) */
+.dock p:first-child {
+  flex: 1 1 160px;
+}
+
+.dock p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--c-dock-text);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 900px) {
+  .cols {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: 'supplies steps' 'logs steps';
+    align-items: start;
+  }
+
+  .cols > :nth-child(1) {
+    grid-area: supplies;
+  }
+
+  .cols > :nth-child(2) {
+    grid-area: steps;
+  }
+
+  .cols > :nth-child(3) {
+    grid-area: logs;
+  }
+
+  /* 방법이 길면 막대가 화면 밖에 있어 진행 줄이 안 보이므로 넓은 화면에서도 바닥에 붙인다 */
+  .dock {
+    margin: var(--s5) 0 0;
+    border-radius: var(--r-panel);
+  }
+}

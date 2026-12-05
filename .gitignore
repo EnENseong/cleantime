@@ -1,0 +1,46 @@
+# 청소때 저장소 루트 .gitignore (12-B)
+# 앱 자체의 무시 규칙은 web/.gitignore에 있다. 여기서는 저장소 전체와 문서 공개 범위를 정한다.
+# 여기 적힌 파일은 로컬에서 지우지 않고 Git에만 올리지 않는다.
+
+# 강의·교수님 제공 자료, 생성 이미지 원본
+/강의자료및 기획서/
+/generated_images/
+
+# 로컬 작업 메모(계정 흔적·작업 기록 포함) — README.md가 공개 설명을 맡는다
+/CLAUDE.md
+/HANDOFF.md
+/.claude/
+
+# 의존성·빌드 결과 (web/.gitignore와 겹쳐도 무방)
+node_modules/
+.next/
+coverage/
+*.tsbuildinfo
+
+# 비밀값: 예시 파일만 공개
+.env
+.env.*
+!.env.example
+
+# macOS·iCloud 부산물 (충돌 사본 "파일 2.ts", "폴더 2", 내려받기 전 자리표시 파일)
+.DS_Store
+* 2
+* 2.*
+*.icloud
+
+# 문서: 공개용으로 고른 기획·설계 문서만 올린다
+# (회차 지시서·보고서·검증 캡처·실험 시안은 계정 흔적과 용량 때문에 로컬에만 둔다)
+/docs/*
+!/docs/01-product-plan.md
+!/docs/02-screen-spec.md
+!/docs/03-wireframes.html
+!/docs/04-design-directions.html
+!/docs/05-design-preview.html
+!/docs/05-design-system.md
+!/docs/landing-scroll-v3-2.html
+
+# 운영용 SQL(실제 계정 식별값으로 포인트 지급·발행) — 로컬에만 둔다
+/web/supabase/ops/
+
+# 앱에서 쓰지 않는 AI 생성 예시 사진(11-2A 이전 랜딩)
+/web/src/assets/landing-sink.jpg

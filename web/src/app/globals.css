@@ -1,0 +1,105 @@
+/* 디자인 토큰: docs/05-design-system.md와 이름·값 동일 */
+:root {
+  --c-page: #edece6;
+  --c-label: #ffffff;
+  --c-sub: #f4f3ee;
+  --c-ink: #141614;
+  --c-mute: #545a55;
+  --c-hair: #d6d6cf;
+  --c-today: #2347c6;
+  --c-on-dark: #ffffff;
+  --c-accent: #ffd43b;
+  --c-overdue: #b3261e;
+  --c-done: #1d6a43;
+  --c-done-bg: #e4f1e8;
+  --c-dock-text: #d9dcd6;
+  --c-focus: #2f6feb;
+  --c-dash: #8b908c;
+  /* 11-2E-2 누르는 것의 색: 올림 · 누름, 누른 행의 바탕 */
+  --c-accent-up: #ffe680;
+  --c-accent-down: #f2c423;
+  --c-press: #dfdfd7;
+
+  --f-display: var(--font-black-han), 'IBM Plex Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  --f-body: var(--font-plex-kr), 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+
+  --r-label: 14px;
+  --r-row: 10px;
+  --r-panel: 12px;
+  --r-pill: 999px;
+
+  --line-strong: 2.5px solid var(--c-ink);
+  --line-box: 2px solid var(--c-ink);
+  --shadow-label: 5px 5px 0 var(--c-ink);
+
+  /* 11-2E-2 움직임: 누름 · 올림과 뗌 · 해제 · 고름. --m은 위치 이동을 허용하는지(0이면 색만 바뀐다) */
+  --t-press: 70ms;
+  --t-hover: 120ms;
+  --t-unpick: 90ms;
+  --t-pick: 160ms;
+  /* 11-2E-3B 진행 줄: 형광펜이 먼저 닿고 먼지가 조금 늦게 밀린다 */
+  --t-lane: 200ms;
+  --t-dust: 240ms;
+  --e-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --e-ink: cubic-bezier(0.3, 0.1, 0.2, 1);
+  --m: 1;
+
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-press: 0s;
+    --t-hover: 0s;
+    --t-unpick: 0s;
+    --t-pick: 0s;
+    --t-lane: 0s;
+    --t-dust: 0s;
+    --m: 0;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  /* 하단 고정 바(3회차 완료 바, 6회차 U03 담기 막대)가 키보드 포커스를 가리지 않도록.
+     담기 막대는 넓은 화면에서도 바닥에 붙어 있어 폭과 상관없이 둔다 */
+  scroll-padding-bottom: 132px;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--c-page);
+  color: var(--c-ink);
+  font: 400 15px/1.5 var(--f-body);
+}
+
+:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 3px;
+}
+
+/* 화면에는 숨기고 화면 낭독기에는 읽히는 보조 문구 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[tabindex='-1']:focus:not(:focus-visible) {
+  outline: none;
+}
+

@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>청소때 · 디자인 방향 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+/* ── 비교 셸 ───────────────────────────── */
+*{box-sizing:border-box}
+:root{--shell-bg:#e9e8e2;--shell-ink:#1e2320;--shell-mute:#5b615d;--shell-line:#c9c7be}
+body{margin:0;background:var(--shell-bg);color:var(--shell-ink);font:15px/1.6 'IBM Plex Sans KR','Apple SD Gothic Neo',system-ui,sans-serif}
+.shell-head{max-width:1240px;margin:auto;padding:28px 20px 6px}
+.shell-head h1{font-size:24px;letter-spacing:-.02em;margin:0 0 2px}
+.shell-head p{margin:0;color:var(--shell-mute)}
+.badge{display:inline-block;margin-left:8px;padding:2px 10px;border:1.5px dashed #9a5b00;color:#7a4700;background:#fff5df;border-radius:999px;font-size:13px;font-weight:700;vertical-align:3px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:16px}
+.controls>span{font-size:12px;font-weight:700;color:var(--shell-mute);letter-spacing:.04em}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--shell-line);border-radius:999px;background:#fff;padding:3px}
+.seg button,.ghost{border:0;background:transparent;padding:7px 14px;border-radius:999px;font:inherit;font-size:14px;color:var(--shell-mute);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--shell-ink);color:#fff}
+.ghost{border:1px solid var(--shell-line);background:#fff}
+.seg button:focus-visible,.ghost:focus-visible{outline:3px solid #4f7fd1;outline-offset:2px}
+.stage{max-width:1240px;margin:auto;padding:18px 20px 56px;display:grid;gap:24px}
+.stage.is-mobile{grid-template-columns:auto minmax(0,1fr);align-items:start}
+@media (max-width:860px){.stage.is-mobile{grid-template-columns:minmax(0,1fr)}}
+.device-wrap{overflow-x:auto;padding-bottom:6px}
+.phone{width:390px;max-width:100%;margin:auto;border:10px solid #1b1d1c;border-radius:46px;overflow:hidden;background:#1b1d1c;box-shadow:0 30px 50px -30px rgba(0,0,0,.5)}
+.phone-status{display:flex;justify-content:space-between;padding:6px 22px 4px;color:#fff;font:600 12px system-ui;background:#1b1d1c}
+.browser{min-width:980px;max-width:1180px;margin:auto;border:1px solid #b9b7ae;border-radius:12px;overflow:hidden;box-shadow:0 30px 50px -34px rgba(0,0,0,.45)}
+.browser-bar{display:flex;align-items:center;gap:12px;height:40px;padding:0 14px;background:#dcdad2}
+.browser-bar i{width:11px;height:11px;border-radius:50%;background:#bdbab0;box-shadow:17px 0 #bdbab0,34px 0 #bdbab0;margin-right:36px}
+.browser-bar span{flex:1;max-width:460px;background:#f4f3ee;border-radius:7px;padding:3px 12px;font:13px 'IBM Plex Mono',monospace;color:#5b615d}
+.screen{height:760px;overflow-y:auto;position:relative}
+.phone .screen{height:740px}
+.notes{background:#fff;border:1px solid var(--shell-line);border-radius:14px;padding:20px 22px}
+.notes h2{font-size:17px;margin:0 0 4px}
+.notes>p{margin:0 0 12px;color:var(--shell-mute);font-size:14px}
+.notes dl{margin:0;display:grid;gap:12px}
+.is-desktop .notes dl{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.notes dt{font-weight:700;font-size:13px;color:#3d4a43}
+.notes dd{margin:2px 0 0;font-size:14px}
+.notes .risk dt{color:#8a4b00}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ── A안 · 생활 관리 수첩 ───────────────── */
+.dir-a{--paper:#ece5d6;--sheet:#fffdf6;--rule:#dbe3e5;--margin:#e2a194;--ink:#23313a;--soft:#5f6a70;--red:#b3361c;--hl:#f6df6f;--green:#2c6651;--m:62px;
+  background:var(--paper);color:var(--ink);font-family:'Gowun Dodum','Apple SD Gothic Neo',system-ui,sans-serif;font-size:15px;line-height:1.55}
+.dir-a h1,.dir-a h2,.dir-a h3{font-family:'Gowun Batang',serif;font-weight:700;letter-spacing:-.02em}
+.a-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #d8ccb4}
+.a-brand{font-family:'Gowun Batang',serif;font-weight:700;font-size:20px}
+.a-nav{display:flex;gap:14px;font-size:13px;color:var(--soft)}
+.a-nav b{color:var(--ink);text-decoration:underline;text-underline-offset:5px;font-weight:400}
+.a-wrap{padding:16px 12px 32px}
+.a-wrap.is-desk{display:grid;grid-template-columns:1.2fr 1fr;max-width:1060px;margin:auto;padding:28px 32px 44px}
+.a-page{position:relative;background:var(--sheet);border-radius:3px 12px 12px 3px;padding:22px 0 24px;box-shadow:0 1px 0 #d6cbb3,0 14px 26px -18px rgba(70,50,20,.45)}
+.a-page::before{content:'';position:absolute;top:0;bottom:0;left:var(--m);width:1.5px;background:var(--margin);opacity:.75}
+.is-desk .a-page:first-child{border-radius:12px 0 0 12px}
+.is-desk .a-page+.a-page{border-radius:0 12px 12px 0;background:linear-gradient(to right,rgba(90,70,30,.09),transparent 28px),var(--sheet)}
+.a-inner{padding:0 20px 0 calc(var(--m) + 16px)}
+.a-kicker{margin:0;font-size:13px;color:var(--soft)}
+.a-head h1{font-size:26px;margin:2px 0 10px}
+.a-back{all:unset;cursor:pointer;font-size:14px;color:var(--soft);margin-bottom:8px;display:inline-block}
+.a-back:hover{color:var(--ink)}
+.a-sec{margin:18px 0 0;padding:0 20px 4px calc(var(--m) + 16px);font-size:14px;color:var(--soft);border-bottom:1px solid var(--rule)}
+.a-list{list-style:none;margin:0;padding:0}
+.a-row,.a-today{display:grid;grid-template-columns:var(--m) 1fr auto;align-items:start;gap:0 14px;padding:11px 18px 11px 0;border-bottom:1px solid var(--rule)}
+.a-today{all:unset;box-sizing:border-box;display:grid;grid-template-columns:var(--m) 1fr auto;gap:0 14px;align-items:start;width:100%;padding:14px 18px 14px 0;cursor:pointer;background:rgba(246,223,111,.16)}
+.a-row.is-today{padding:0;display:block}
+.a-date{text-align:center;line-height:1.1;padding-top:2px}
+.a-date b{display:inline-grid;place-items:center;width:38px;height:38px;font:700 20px 'Gowun Batang',serif}
+.a-date small{display:block;font-size:12px;color:var(--soft)}
+.a-date em{display:block;font-style:normal;font-size:11px;color:var(--soft)}
+.a-date.is-ring b{border:2px solid var(--green);border-radius:52% 46% 50% 47%/47% 53% 46% 52%;transform:rotate(-8deg);color:var(--green)}
+.a-body{display:block;min-width:0}
+.a-title{display:block;font-size:17px;margin:0}
+.a-meta{display:block;font-size:13px;color:var(--soft);margin:2px 0 0}
+.is-late .a-title{text-decoration:underline wavy var(--red) 1.5px;text-underline-offset:6px}
+.a-today .a-title{font-size:19px;font-family:'Gowun Batang',serif;font-weight:700}
+.a-today .a-title span{background:linear-gradient(transparent 52%,var(--hl) 52% 90%,transparent 90%);padding:0 2px}
+.a-pen{font-family:'Nanum Pen Script',cursive;font-size:23px;line-height:1;color:var(--soft);white-space:nowrap;padding-top:4px}
+.is-late .a-pen{color:var(--red)}
+.a-today .a-pen{color:var(--green);font-size:26px;transform:rotate(-4deg)}
+.a-prep{display:block;margin-top:8px;font-size:14px}
+.a-prep i{font-style:normal;color:var(--soft)}
+.a-open{display:inline-block;margin-top:8px;font-size:14px;color:var(--green);font-weight:700}
+.a-today:hover .a-open{text-decoration:underline}
+.a-today:focus-visible,.a-back:focus-visible{outline:3px solid #4f7fd1;outline-offset:-3px}
+.a-gap{display:grid;grid-template-columns:var(--m) 1fr;gap:14px;padding:5px 0;border-bottom:1px solid var(--rule);font-size:13px;color:#8b9499}
+.a-gap span:first-child{text-align:center}
+.a-row.is-empty{min-height:34px;padding:6px 18px 6px 0}
+.a-row.is-empty .a-date b{width:auto;height:auto;font-size:15px;color:#9aa3a7}
+.a-empty-note{font-size:14px;color:var(--soft);padding-top:8px}
+.a-foot{margin:18px 0 0;font-size:12px;color:var(--soft)}
+.a-notice{margin:6px 0 4px;font-family:'Nanum Pen Script',cursive;font-size:22px;line-height:1.2;color:var(--green)}
+.a-checks{list-style:none;margin:6px 0 0;padding:0}
+.a-checks li{border-bottom:1px solid var(--rule)}
+.a-checks label{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:center;padding:9px 0;cursor:pointer}
+.a-checks input,.b-checks input{position:absolute;opacity:0;width:1px;height:1px}
+.a-checks .box{width:20px;height:20px;border:1.6px solid var(--ink);border-radius:3px 6px 4px 5px;display:grid;place-items:center;font:28px/1 'Nanum Pen Script',cursive;color:var(--green)}
+.a-checks input:checked+.box::after{content:'✓';transform:translate(2px,-3px)}
+.a-checks input:checked~.txt{color:var(--soft);text-decoration:line-through;text-decoration-color:rgba(35,49,58,.45)}
+.a-checks input:focus-visible+.box{outline:3px solid #4f7fd1;outline-offset:2px}
+.a-checks small{color:var(--soft);margin-left:4px}
+.a-count{font-family:'Nanum Pen Script',cursive;font-size:22px;color:var(--green);font-weight:400;margin-left:6px}
+.dir-a h2{font-size:18px;margin:22px 0 0}
+.a-sticky{margin:18px 4px 0 -6px;padding:12px 14px;background:#fbeb9b;transform:rotate(-.7deg);box-shadow:0 8px 14px -10px rgba(0,0,0,.45);font-size:14px}
+.a-sticky h3{font-size:15px;margin:0 0 4px}
+.a-sticky ul{margin:0;padding-left:18px}
+.a-source{font-size:12px;color:var(--soft);margin:10px 0 0}
+.a-done{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:22px}
+.a-stamp{appearance:none;font:700 16px 'Gowun Batang',serif;color:var(--red);background:transparent;border:2.5px solid var(--red);border-radius:999px;padding:12px 24px;box-shadow:inset 0 0 0 3px var(--sheet),inset 0 0 0 4.5px var(--red);cursor:pointer}
+.a-stamp:hover:not(:disabled){background:rgba(179,54,28,.07)}
+.a-stamp:disabled{opacity:.45;cursor:default}
+.a-stamp:focus-visible{outline:3px solid #4f7fd1;outline-offset:3px}
+.a-hint{font-size:13px;color:var(--soft);flex-basis:100%;margin:0}
+.a-stamped{display:inline-grid;place-items:center;align-content:center;width:92px;height:92px;border:3px solid var(--red);border-radius:50%;color:var(--red);transform:rotate(-12deg);font:700 18px/1.1 'Gowun Batang',serif;opacity:.88}
+.a-stamped span{font:500 13px 'IBM Plex Mono',monospace}
+.a-next{font-family:'Nanum Pen Script',cursive;font-size:26px;color:var(--green)}
+.a-log{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.a-log li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.a-log span:last-child{color:var(--soft)}
+
+/* ── B안 · 생활용품 라벨 ───────────────── */
+.dir-b{--bg:#edece6;--paper:#fff;--ink:#141614;--mute:#585e59;--blue:#2347c6;--yellow:#ffd43b;--red:#cf3b25;--soft:#f3f2ec;--hair:#dcdcd5;
+  background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans KR','Apple SD Gothic Neo',system-ui,sans-serif;font-size:15px;line-height:1.5}
+.dir-b .mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.dir-b .heavy{font-family:'Black Han Sans','IBM Plex Sans KR',sans-serif;font-weight:400}
+.b-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:var(--ink);color:#fff}
+.b-brand{font:400 21px 'Black Han Sans',sans-serif;letter-spacing:.02em}
+.b-brand::before{content:'';display:inline-block;width:10px;height:10px;background:var(--yellow);border-radius:50%;margin-right:7px;vertical-align:2px}
+.b-nav{display:flex;gap:14px;font-size:13px;color:#b9bdb7}
+.b-nav b{color:#fff;font-weight:500;box-shadow:inset 0 -3px var(--yellow)}
+.b-wrap{padding:18px 14px 28px;max-width:1120px;margin:auto}
+.is-desk.b-wrap{padding:26px 32px 40px}
+.b-kicker{margin:0;font-size:12px;color:var(--mute);letter-spacing:.02em}
+.b-head h1{font:400 30px/1.2 'Black Han Sans',sans-serif;margin:2px 0 6px}
+.b-sec{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 8px;padding-top:6px;border-top:2.5px solid var(--ink);font-size:13px;font-weight:700;letter-spacing:.03em}
+.b-sec span{font:600 12px 'IBM Plex Mono',monospace;color:var(--mute)}
+.b-grid.is-desk{display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:22px;align-items:start}
+.b-grid.is-desk .b-sec{margin-top:8px}
+.b-stack{display:grid;gap:10px}
+.b-warn{background:var(--paper);border:2px solid var(--red);border-radius:10px;overflow:hidden}
+.b-warn .b-warn-band{display:flex;justify-content:space-between;margin:0;padding:4px 10px 4px 34px;background:repeating-linear-gradient(-45deg,#fff 0 4px,var(--red) 4px 9px) left/24px 100% no-repeat,var(--red);color:#fff;font-size:12px;font-weight:700}
+.b-warn-body{display:flex;gap:14px;align-items:center;padding:10px 12px}
+.b-warn .b-big{margin:0;font:400 42px/1 'Black Han Sans',sans-serif;color:var(--red);white-space:nowrap}
+.b-big small{font:700 14px 'IBM Plex Sans KR',sans-serif;margin-left:2px}
+.b-warn h3,.b-tag h3{font-size:17px;margin:0;font-weight:700}
+.b-warn p,.b-tag p{margin:0;font-size:13px;color:var(--mute)}
+.b-label{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--paper);border:2.5px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:6px 6px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.b-label:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.b-label:focus-visible,.b-back:focus-visible,.b-done-btn:focus-visible{outline:3px solid #4f7fd1;outline-offset:3px}
+.b-band{display:flex;justify-content:space-between;gap:10px;padding:7px 14px;background:var(--blue);color:#fff;font-size:13px;font-weight:700}
+.b-band.is-done{background:var(--ink)}
+.b-main{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 14px 12px;align-items:start}
+.b-name{display:block;font:400 30px/1.12 'Black Han Sans',sans-serif;letter-spacing:-.01em}
+.b-pack{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.b-dday{grid-column:2;grid-row:1/span 2;width:80px;height:80px;display:grid;place-items:center;background:var(--yellow);border:2.5px solid var(--ink);border-radius:50%;font:400 19px 'Black Han Sans',sans-serif;transform:rotate(7deg)}
+.b-spec{display:block;margin:0 14px;border-top:2px solid var(--ink)}
+.b-row{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.b-row>span:first-child{font-size:12px;font-weight:700;color:var(--mute);padding-top:2px}
+.b-chip{display:inline-block;margin:1px 4px 3px 0;padding:0 9px;border:1.5px solid var(--ink);border-radius:999px;font-size:13px}
+.b-chip.is-on{background:var(--ink);color:#fff}
+.b-lot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 14px 12px;font:500 11px 'IBM Plex Mono',monospace;color:var(--mute)}
+.b-barcode{display:block;width:118px;height:26px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 12px,var(--ink) 12px 13px,transparent 13px 15px)}
+.b-cta{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;background:var(--yellow);border-top:2px solid var(--ink);font-weight:700}
+.b-label:hover .b-cta span:first-child{text-decoration:underline}
+.b-tag{display:flex;gap:12px;align-items:center;padding:10px 12px;background:var(--paper);border:2px solid var(--ink);border-radius:10px}
+.b-tag::before{content:'';flex:none;width:10px;height:10px;border:2px solid var(--ink);border-radius:50%}
+.b-tag .b-tag-d{flex:none;min-width:62px;margin:0;font:400 26px 'Black Han Sans',sans-serif}
+.b-empty{padding:16px;background:var(--paper);border:2px dashed #9da29d;border-radius:14px;color:var(--mute)}
+.b-empty strong{display:block;color:var(--ink);font:400 22px 'Black Han Sans',sans-serif}
+.b-foot{margin:22px 0 0;font-size:12px;color:var(--mute)}
+.b-toast{margin:12px 0 0;padding:10px 12px;background:var(--ink);color:#fff;border-left:6px solid var(--yellow);border-radius:8px;font-size:14px}
+.b-back{all:unset;cursor:pointer;font-size:14px;font-weight:700;margin-bottom:12px;display:inline-block}
+.b-front{background:var(--paper);border:2.5px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:6px 6px 0 var(--ink)}
+.b-front h1{display:block;margin:0;font:400 32px/1.12 'Black Han Sans',sans-serif}
+.b-meta{display:grid;grid-template-columns:repeat(3,1fr);margin:0;border-top:2px solid var(--ink)}
+.b-meta div{padding:8px 12px;border-right:1px solid var(--hair)}
+.b-meta div:last-child{border-right:0}
+.b-meta dt{font-size:11px;font-weight:700;color:var(--mute)}
+.b-meta dd{margin:0;font:600 13px 'IBM Plex Mono',monospace}
+.b-cols{display:grid;gap:16px;margin-top:20px}
+.is-desk .b-cols{grid-template-columns:1fr 1fr;align-items:start}
+.b-panel{background:var(--paper);border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.b-panel h2{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding:10px 14px;background:var(--soft);border-bottom:2px solid var(--ink);font-size:15px}
+.b-panel h2 span{font:600 13px 'IBM Plex Mono',monospace}
+.b-checks{list-style:none;margin:0;padding:0}
+.b-checks label{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;min-height:50px;padding:10px 14px;border-bottom:1px solid var(--hair);cursor:pointer}
+.b-checks.is-steps label{grid-template-columns:26px 30px 1fr}
+.b-checks .box{width:22px;height:22px;border:2px solid var(--ink);border-radius:5px;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700}
+.b-checks input:checked+.box{background:var(--ink)}
+.b-checks input:checked+.box::after{content:'✓'}
+.b-checks input:focus-visible+.box{outline:3px solid #4f7fd1;outline-offset:2px}
+.b-qty{font:500 12px 'IBM Plex Mono',monospace;color:var(--mute)}
+.b-num{font:600 13px 'IBM Plex Mono',monospace;color:var(--blue)}
+.b-fine{padding:12px 14px;font-size:13px;color:var(--mute)}
+.b-fine h3{margin:0 0 4px;font-size:13px;color:var(--ink)}
+.b-fine ul{margin:0;padding-left:18px}
+.b-logs{list-style:none;margin:0;padding:0}
+.b-logs li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:10px 14px;border-bottom:1px solid var(--hair);font:500 13px 'IBM Plex Mono',monospace}
+.b-logs li span:last-child{font-family:'IBM Plex Sans KR',sans-serif;color:var(--mute)}
+.b-dock{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:20px -14px -28px;padding:12px 14px;background:var(--ink);color:#fff}
+.is-desk .b-dock{position:static;margin:16px 0 0;border-radius:12px}
+.b-dock p{margin:0;font-size:13px;color:#c7cbc6}
+.b-done-btn{appearance:none;border:2px solid var(--yellow);background:var(--yellow);color:var(--ink);font:700 16px 'IBM Plex Sans KR',sans-serif;padding:11px 20px;border-radius:999px;cursor:pointer}
+.b-done-btn:disabled{background:transparent;color:var(--yellow);cursor:default}
+</style>
+</head>
+<body>
+<header class="shell-head">
+  <h1>청소때 디자인 방향 비교 <span class="badge">최종 선택: 결정 전</span></h1>
+  <p>U01 내 일정 → U05 내 청소 상세 · 예시 기준일 2026-11-26 (목) · 두 안 모두 같은 예시 데이터 사용</p>
+  <div class="controls">
+    <span>방향</span>
+    <div class="seg" role="group" aria-label="디자인 방향">
+      <button type="button" data-action="dir" data-v="A" data-key="dir-A">A안 생활 관리 수첩</button>
+      <button type="button" data-action="dir" data-v="B" data-key="dir-B">B안 생활용품 라벨</button>
+    </div>
+    <span>화면 폭</span>
+    <div class="seg" role="group" aria-label="화면 폭">
+      <button type="button" data-action="device" data-v="mobile" data-key="dev-mobile">모바일</button>
+      <button type="button" data-action="device" data-v="desktop" data-key="dev-desktop">데스크톱</button>
+    </div>
+    <span>화면</span>
+    <div class="seg" role="group" aria-label="화면 선택">
+      <button type="button" data-action="view" data-v="U01" data-key="view-U01">U01 내 일정</button>
+      <button type="button" data-action="view" data-v="U05" data-key="view-U05">U05 상세</button>
+    </div>
+    <button type="button" class="ghost" data-action="reset" data-key="reset">이 안 초기화</button>
+  </div>
+</header>
+<main id="stage" class="stage"></main>
+
+<script>
+// ── 고정 예시 데이터 (두 안 공통) ─────────────────────
+const TODAY = '2026-11-26';
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const toDate = s => new Date(s + 'T00:00:00Z');
+const addDays = (s, n) => { const d = toDate(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const daysFrom = (a, b) => Math.round((toDate(b) - toDate(a)) / 86400000);
+const wd = s => WD[toDate(s).getUTCDay()];
+const md = s => `${toDate(s).getUTCMonth() + 1}월 ${toDate(s).getUTCDate()}일 (${wd(s)})`;
+const dot = s => s.replaceAll('-', '.');
+
+const ROUTINES = Object.freeze([
+  { id: 'drain', name: '배수구 청소', pack: '배수구 심층 세척', place: '주방 싱크대', due: '2026-11-23', cycle: 30 },
+  { id: 'drum', name: '드럼 세탁조 청소', pack: '드럼 세탁조·고무패킹 관리', place: '드럼 세탁기', due: TODAY, cycle: 30, last: '2026-10-27' },
+  { id: 'bedding', name: '이불 빨래', pack: '이불·베개 장기 관리', place: '침구', due: '2026-12-03', cycle: 90 },
+]);
+const DRUM = Object.freeze({
+  supplies: [
+    { name: '드럼 세탁기용 세탁조 클리너', short: '클리너', qty: '1회분' },
+    { name: '고무장갑', short: '고무장갑', qty: '1켤레' },
+    { name: '마른 수건', short: '마른 수건', qty: '2장' },
+    { name: '부드러운 솔 또는 칫솔', short: '솔', qty: '선택' },
+  ],
+  criteria: [
+    '포장에 ‘드럼용’ 또는 ‘드럼 겸용’ 표시가 있는지 확인',
+    '세탁기 설명서의 클리너 투입 위치와 통세척 코스 확인',
+    '염소계와 산소계 세정제를 섞어 쓰지 않기',
+  ],
+  steps: [
+    '세탁조를 비우고 고무패킹 사이 이물질 꺼내기',
+    '설명서에 적힌 위치에 클리너 넣기',
+    '세탁조 청소(통세척) 코스 실행',
+    '고무패킹과 문 안쪽 물기 닦기',
+    '문과 세제함을 열어 두고 말리기',
+  ],
+  source: '예시 콘텐츠 · 공개 전 제조사 세탁조 관리 안내로 교체 예정',
+  history: [{ due: '2026-10-27', done: '2026-10-27' }, { due: '2026-09-25', done: '2026-09-27' }],
+});
+const SECTIONS = { past: '지난 청소', today: '오늘 할 청소', next: '다가오는 청소' };
+
+// ── 상태 (안마다 따로 보관, 불변 갱신) ─────────────────
+const blank = () => ({ view: 'U01', supplies: [], steps: [], done: false, note: '' });
+let state = { dir: 'A', device: 'mobile', A: blank(), B: blank() };
+let last = { key: '', scroll: 0 };
+const cur = () => state[state.dir];
+const isDesk = () => state.device === 'desktop';
+const toggle = (arr, i) => (arr.includes(i) ? arr.filter(x => x !== i) : [...arr, i]);
+function setShell(patch) { state = { ...state, ...patch }; render(); }
+function setDir(patch) { state = { ...state, [state.dir]: { ...cur(), ...patch } }; render(); }
+
+// 완료하면 드럼 세탁조의 다음 예정일 = 실제 완료일 + 주기 (R03)
+function routines() {
+  return ROUTINES
+    .map(r => (r.id === 'drum' && cur().done ? { ...r, due: addDays(TODAY, r.cycle), last: TODAY } : r))
+    .map(r => ({ ...r, d: daysFrom(TODAY, r.due) }))
+    .sort((a, b) => a.due.localeCompare(b.due));
+}
+const drum = () => routines().find(r => r.id === 'drum');
+const history = () => (cur().done ? [{ due: TODAY, done: TODAY }, ...DRUM.history] : DRUM.history);
+const lateText = h => { const n = daysFrom(h.due, h.done); return n > 0 ? `예정보다 ${n}일 늦음` : '예정일에 완료'; };
+const kindOf = s => (s < TODAY ? 'past' : s === TODAY ? 'today' : 'next');
+
+function checks(kind, items, cls, render) {
+  return `<ul class="${cls}">${items.map((it, i) => `<li><label>
+    <input type="checkbox" data-action="check" data-kind="${kind}" data-i="${i}" data-key="${kind}-${i}" ${cur()[kind].includes(i) ? 'checked' : ''}>
+    <span class="box" aria-hidden="true"></span>${render(it, i)}</label></li>`).join('')}</ul>`;
+}
+
+// ── A안 · 생활 관리 수첩 ─────────────────────────────
+const aBar = () => `<header class="a-bar"><span class="a-brand">청소때</span><nav class="a-nav" aria-label="주 메뉴"><b>내 일정</b><span>전시관</span><span>내 계정</span></nav></header>`;
+const aDate = (s, opt = {}) => `<span class="a-date ${opt.ring ? 'is-ring' : ''}">${opt.month ? `<em>${toDate(s).getUTCMonth() + 1}월</em>` : ''}<b>${toDate(s).getUTCDate()}</b><small>${wd(s)}</small></span>`;
+
+// 기준일 앞뒤의 모든 날을 줄로 만들고, 빈 날은 접는다
+function aDays(rs) {
+  const dues = [...rs.map(r => r.due), TODAY].sort();
+  const out = [];
+  for (let d = dues[0]; d <= dues[dues.length - 1]; d = addDays(d, 1)) {
+    out.push({ day: d, kind: kindOf(d), items: rs.filter(r => r.due === d) });
+  }
+  return out;
+}
+function aGroup(days) {
+  const maxOpen = isDesk() ? 6 : 0;
+  return days.reduce((acc, x) => {
+    const prev = acc[acc.length - 1];
+    const empty = !x.items.length && x.kind !== 'today';
+    if (empty && prev && prev.gap && prev.kind === x.kind) return [...acc.slice(0, -1), { ...prev, days: [...prev.days, x.day] }];
+    return [...acc, empty ? { gap: true, kind: x.kind, days: [x.day] } : x];
+  }, []).flatMap(g => (g.gap && g.days.length <= maxOpen ? g.days.map(day => ({ day, kind: g.kind, items: [], open: true })) : [g]));
+}
+function aEntry(e, first) {
+  const month = first || toDate(e.day || e.days[0]).getUTCDate() === 1;
+  if (e.gap) return `<li class="a-gap"><span></span><span>· · · 일정 없는 날 ${e.days.length}일</span></li>`;
+  if (e.open) return `<li class="a-row is-empty" aria-label="${md(e.day)} 일정 없음">${aDate(e.day, { month })}<span></span></li>`;
+  if (e.kind === 'today' && !e.items.length) return `<li class="a-row">${aDate(e.day, { ring: true, month })}<span class="a-empty-note">오늘 할 청소가 없어요.</span><span class="a-pen">오늘</span></li>`;
+  return e.items.map(r => (e.kind === 'today' ? aTodayRow(r, month) : aRow(r, month))).join('');
+}
+function aRow(r, month) {
+  const pen = r.d < 0 ? `${-r.d}일 지남` : `${r.d}일 남음`;
+  return `<li class="a-row ${r.d < 0 ? 'is-late' : ''}">${aDate(r.due, { month })}<span class="a-body"><span class="a-title">${r.name}</span><span class="a-meta">${r.pack} · ${r.cycle}일마다</span></span><span class="a-pen">${pen}</span></li>`;
+}
+function aTodayRow(r, month) {
+  const got = cur().supplies.length;
+  return `<li class="a-row is-today"><button type="button" class="a-today" data-action="open" data-key="open">
+    ${aDate(r.due, { ring: true, month })}
+    <span class="a-body"><span class="a-title"><span>${r.name}</span></span>
+      <span class="a-meta">${r.pack} · ${r.cycle}일마다</span>
+      <span class="a-prep">챙길 것 ${DRUM.supplies.length}가지 <i>(${got}/${DRUM.supplies.length} 챙김)</i> — ${DRUM.supplies.map(s => s.short).join(' · ')}</span>
+      <span class="a-open">오늘 페이지 펼치기 →</span></span>
+    <span class="a-pen">오늘!</span></button></li>`;
+}
+function aList(rs) {
+  const groups = aGroup(aDays(rs));
+  let kind = '';
+  return groups.map((g, i) => {
+    const head = g.kind !== kind ? `</ol><h2 class="a-sec">${SECTIONS[g.kind]}</h2><ol class="a-list">` : '';
+    kind = g.kind;
+    return head + aEntry(g, i === 0);
+  }).join('').replace(/^<\/ol>/, '') + '</ol>';
+}
+function aHome() {
+  const rs = routines();
+  const left = `<section class="a-page" aria-labelledby="screen-title">
+    <div class="a-inner a-head"><p class="a-kicker">2026년 11월 넷째 주 · 오늘 ${md(TODAY)}</p><h1 id="screen-title" tabindex="-1">내 청소 일정</h1>
+    <p class="a-notice" role="status">${cur().note}</p></div>
+    ${aList(rs)}
+    <p class="a-inner a-foot">시안에서는 오늘 일정만 U05 상세로 연결돼 있어요.</p></section>`;
+  return `${aBar()}<main class="a-wrap ${isDesk() ? 'is-desk' : ''}">${left}${isDesk() ? aPrepPage(rs) : ''}</main>`;
+}
+// 데스크톱 오른쪽 페이지: 홈에서 바로 준비물 확인
+function aPrepPage(rs) {
+  const today = rs.find(r => r.d === 0);
+  if (!today) {
+    const next = rs.find(r => r.d > 0);
+    return `<section class="a-page"><div class="a-inner"><p class="a-kicker">오늘 · ${md(TODAY)}</p><h2>오늘 챙길 것</h2><p>오늘은 챙길 것이 없어요.</p><p class="a-next">다음: ${next.name} · ${md(next.due)}</p></div></section>`;
+  }
+  return `<section class="a-page" aria-labelledby="a-prep-h"><div class="a-inner">
+    <p class="a-kicker">오늘 · ${md(TODAY)}</p>
+    <h2 id="a-prep-h" style="margin-top:4px">오늘 챙길 것 <span class="a-count">${cur().supplies.length}/${DRUM.supplies.length}</span></h2>
+    <p class="a-meta">${today.name} 전에 집에 있는지 먼저 확인해요.</p>
+    ${checks('supplies', DRUM.supplies, 'a-checks', s => `<span class="txt">${s.name}<small>${s.qty}</small></span>`)}
+    <div class="a-sticky"><h3>고르는 법</h3><ul>${DRUM.criteria.map(c => `<li>${c}</li>`).join('')}</ul></div>
+    <div class="a-done"><button type="button" class="a-stamp" data-action="open" data-key="open-2">오늘 페이지 펼치기 →</button></div>
+  </div></section>`;
+}
+function aDetail() {
+  const r = drum(), s = cur();
+  const head = `<div class="a-inner a-head">
+    <button type="button" class="a-back" data-action="back" data-key="back">← 내 일정</button>
+    <p class="a-kicker">${s.done ? `다음 예정일 ${md(r.due)}` : `오늘 · ${md(TODAY)}`} · ${r.cycle}일마다 · 지난번 ${md(r.last)}</p>
+    <h1 id="screen-title" tabindex="-1">${r.name}</h1>
+    <p class="a-meta">${r.pack} 팩 · ${r.place}</p>
+    <p class="a-notice" role="status">${s.note}</p></div>`;
+  const prep = `<div class="a-inner"><h2>챙길 것 <span class="a-count">${s.supplies.length}/${DRUM.supplies.length}</span></h2>
+    ${checks('supplies', DRUM.supplies, 'a-checks', x => `<span class="txt">${x.name}<small>${x.qty}</small></span>`)}
+    <div class="a-sticky"><h3>고르는 법</h3><ul>${DRUM.criteria.map(c => `<li>${c}</li>`).join('')}</ul></div></div>`;
+  const doneBlock = s.done
+    ? `<div class="a-stamped" role="img" aria-label="${md(TODAY)} 완료"><b>완료</b><span>11.26</span></div><span class="a-next">다음 장: ${md(r.due)}</span>`
+    : `<p class="a-hint">순서를 다 체크하지 않아도 완료할 수 있어요. 완료하면 체크는 다음 회차용으로 비워져요.</p>`;
+  const steps = `<div class="a-inner"><h2 ${isDesk() ? 'style="margin-top:0"' : ''}>순서 <span class="a-count">${s.steps.length}/${DRUM.steps.length}</span></h2>
+    ${checks('steps', DRUM.steps, 'a-checks', (t, i) => `<span class="txt">${i + 1}. ${t}</span>`)}
+    <p class="a-source">출처: ${DRUM.source}</p>
+    <div class="a-done"><button type="button" class="a-stamp" data-action="complete" data-key="complete" ${s.done ? 'disabled' : ''}>${s.done ? '오늘 완료함' : '오늘 청소 완료'}</button>${doneBlock}</div>
+    <h2>지난 기록</h2><ul class="a-log">${history().map(h => `<li><span>${md(h.done)}</span><span>${lateText(h)}</span></li>`).join('')}</ul></div>`;
+  const body = isDesk()
+    ? `<section class="a-page">${head}${prep}</section><section class="a-page" style="padding-top:30px">${steps}</section>`
+    : `<section class="a-page">${head}${prep}${steps}</section>`;
+  return `${aBar()}<main class="a-wrap ${isDesk() ? 'is-desk' : ''}">${body}</main>`;
+}
+
+// ── B안 · 생활용품 라벨 ─────────────────────────────
+const bBar = () => `<header class="b-bar"><span class="b-brand">청소때</span><nav class="b-nav" aria-label="주 메뉴"><b>내 일정</b><span>전시관</span><span>내 계정</span></nav></header>`;
+const bWarn = r => `<article class="b-warn"><p class="b-warn-band"><span>기한 경과</span><span class="mono">${dot(r.due)} (${wd(r.due)})</span></p>
+  <div class="b-warn-body"><p class="b-big">${-r.d}<small>일 지남</small></p><div><h3>${r.name}</h3><p>${r.pack}</p></div></div></article>`;
+const bTag = r => `<article class="b-tag"><p class="b-tag-d">D-${r.d}</p><div><h3>${r.name}</h3><p class="mono">${dot(r.due)} (${wd(r.due)})</p><p>${r.cycle}일마다 · ${r.place}</p></div></article>`;
+function bLabel(r) {
+  const on = cur().supplies;
+  const chips = DRUM.supplies.map((x, i) => `<span class="b-chip ${on.includes(i) ? 'is-on' : ''}">${on.includes(i) ? '✓ ' : ''}${x.short}</span>`).join('');
+  return `<button type="button" class="b-label" data-action="open" data-key="open">
+    <span class="b-band"><span>오늘 청소</span><span class="mono">TODAY</span></span>
+    <span class="b-main"><span class="b-name">${r.name}</span><span class="b-dday">D-DAY</span><span class="b-pack">${r.pack} · ${r.place}</span></span>
+    <span class="b-spec">
+      <span class="b-row"><span>구성품 ${on.length}/${DRUM.supplies.length}</span><span>${chips}</span></span>
+      <span class="b-row"><span>사용 방법</span><span>${DRUM.steps.length}단계</span></span>
+      <span class="b-row"><span>청소 기한</span><span class="mono">${dot(r.due)} (${wd(r.due)})</span></span>
+      <span class="b-row"><span>주기</span><span>${r.cycle}일마다</span></span></span>
+    <span class="b-lot"><span class="b-barcode" aria-hidden="true"></span><span>LOT ${dot(r.last)} → ${dot(r.due)}</span></span>
+    <span class="b-cta"><span>라벨 뒷면 보기 · 준비물과 방법</span><span aria-hidden="true">→</span></span></button>`;
+}
+function bHome() {
+  const rs = routines();
+  const by = k => rs.filter(r => kindOf(r.due) === k);
+  const next = by('next');
+  const todayHtml = by('today').map(bLabel).join('')
+    || `<div class="b-empty"><strong>오늘 할 청소 없음</strong>다음 라벨: ${next[0].name} · D-${next[0].d}</div>`;
+  const sec = (k, body, n) => `<section aria-labelledby="b-${k}"><h2 class="b-sec" id="b-${k}">${SECTIONS[k]} <span>${n}건</span></h2><div class="b-stack">${body}</div></section>`;
+  return `${bBar()}<main class="b-wrap ${isDesk() ? 'is-desk' : ''}">
+    <header class="b-head"><p class="b-kicker mono">${dot(TODAY)} (${wd(TODAY)}) 기준</p><h1 id="screen-title" tabindex="-1">내 청소 일정</h1></header>
+    <div role="status">${cur().note ? `<p class="b-toast">${cur().note}</p>` : ''}</div>
+    <div class="b-grid ${isDesk() ? 'is-desk' : ''}">
+      ${sec('past', by('past').map(bWarn).join('') || '<p class="b-foot">지난 청소가 없어요.</p>', by('past').length)}
+      ${sec('today', todayHtml, by('today').length)}
+      ${sec('next', next.map(bTag).join(''), next.length)}
+    </div>
+    <p class="b-foot">시안에서는 오늘 일정만 U05 상세로 연결돼 있어요.</p></main>`;
+}
+function bDetail() {
+  const r = drum(), s = cur();
+  const band = s.done
+    ? `<span class="b-band is-done"><span>오늘 완료 · 다음 청소 기한</span><span class="mono">D-${r.d}</span></span>`
+    : `<span class="b-band"><span>오늘 청소</span><span class="mono">D-DAY</span></span>`;
+  const supplies = `<section class="b-panel"><h2>① 구성품 확인 <span>${s.supplies.length}/${DRUM.supplies.length}</span></h2>
+    ${checks('supplies', DRUM.supplies, 'b-checks', x => `<span>${x.name}</span><span class="b-qty">${x.qty}</span>`)}
+    <div class="b-fine"><h3>고르는 기준</h3><ul>${DRUM.criteria.map(c => `<li>${c}</li>`).join('')}</ul></div></section>`;
+  const steps = `<section class="b-panel"><h2>② 사용 방법 <span>${s.steps.length}/${DRUM.steps.length}</span></h2>
+    ${checks('steps', DRUM.steps, 'b-checks is-steps', (t, i) => `<span class="b-num">${String(i + 1).padStart(2, '0')}</span><span>${t}</span>`)}
+    <div class="b-fine">출처: ${DRUM.source}</div></section>`;
+  const logs = `<section class="b-panel"><h2>완료 기록 <span>${history().length}회</span></h2>
+    <ul class="b-logs">${history().map(h => `<li><span>LOT ${dot(h.done)}</span><span>${lateText(h)}</span></li>`).join('')}</ul></section>`;
+  const dock = `<div class="b-dock"><p>${s.done ? `다음 청소 기한 ${dot(r.due)} (${wd(r.due)})` : `구성품 ${s.supplies.length}/${DRUM.supplies.length} · 단계 ${s.steps.length}/${DRUM.steps.length} — 체크와 별개로 완료할 수 있어요`}</p>
+    <button type="button" class="b-done-btn" data-action="complete" data-key="complete" ${s.done ? 'disabled' : ''}>${s.done ? '오늘 완료함' : '오늘 청소 완료'}</button></div>`;
+  const cols = isDesk()
+    ? `<div class="b-cols"><div class="b-stack">${supplies}${logs}</div><div class="b-stack">${steps}${dock}</div></div>`
+    : `<div class="b-cols">${supplies}${steps}${logs}</div>${dock}`;
+  return `${bBar()}<main class="b-wrap ${isDesk() ? 'is-desk' : ''}">
+    <button type="button" class="b-back" data-action="back" data-key="back">← 내 일정</button>
+    <header class="b-front">${band}
+      <div class="b-main"><h1 id="screen-title" tabindex="-1">${r.name}</h1><span class="b-dday">${s.done ? '완료' : 'D-DAY'}</span><span class="b-pack">${r.pack} · ${r.place}</span></div>
+      <dl class="b-meta"><div><dt>청소 기한</dt><dd>${dot(r.due)}</dd></div><div><dt>주기</dt><dd>${r.cycle}일</dd></div><div><dt>지난 완료</dt><dd>${dot(r.last)}</dd></div></dl></header>
+    <div role="status">${s.note ? `<p class="b-toast">${s.note}</p>` : ''}</div>
+    ${cols}</main>`;
+}
+
+// ── 검토 메모 ─────────────────────────────────────
+const NOTES = {
+  A: {
+    title: 'A안 · 생활 관리 수첩',
+    lead: '종이 수첩의 날짜 여백과 펜 메모로 ‘언제 무엇을 했는지’를 기록처럼 읽게 하는 안',
+    items: [
+      ['날짜 배치', '왼쪽 여백 칸에 날짜를 세로로 적고 빈 날도 줄로 남겨, 밀린 기간과 남은 기간을 간격으로 읽게 했어요. 모바일은 빈 날을 ‘일정 없는 날 n일’로 접어요.'],
+      ['오늘 강조', '날짜 동그라미, 이름 형광펜, ‘오늘!’ 펜 메모를 겹쳐요. 지난 일정은 빨간 물결 밑줄과 ‘3일 지남’ 텍스트로 구분해요.'],
+      ['준비물 확인 동선', '홈 오늘 줄의 ‘챙길 것 4가지’ → (데스크톱) 오른쪽 페이지에서 바로 체크 → 상세 첫 구역 ‘챙길 것’ → 순서 → 완료 도장.'],
+      ['검토할 위험', '손글씨체를 늘리면 읽기 어려워져요. 일정이 많아지면 날짜 줄이 길어져 스크롤이 늘어나요.'],
+    ],
+  },
+  B: {
+    title: 'B안 · 생활용품 라벨',
+    lead: '세제 라벨의 ‘사용기한·구성품·사용 방법’ 표기를 빌려 남은 일수와 준비물을 한눈에 보게 하는 안',
+    items: [
+      ['날짜 배치', 'D-7, 3일 지남처럼 남은 일수를 가장 큰 글자로 두고, 실제 날짜는 ‘청소 기한’ 표기로 보조해요.'],
+      ['오늘 강조', '오늘 일정만 큰 라벨(색 띠, D-DAY 스티커, 그림자)로 만들어요. 데스크톱 3열 중 가운데 열이 가장 넓어요.'],
+      ['준비물 확인 동선', '오늘 라벨의 구성품 칩에서 무엇이 필요한지 먼저 보이고 → 라벨 뒷면(상세) ① 구성품 확인 → ② 사용 방법 → 하단 고정 완료 바.'],
+      ['검토할 위험', '빨강·노랑 강조가 압박감을 줄 수 있어요. 숫자 중심이라 요일 같은 날짜 맥락이 약해져요.'],
+    ],
+  },
+};
+function notesHtml() {
+  const n = NOTES[state.dir];
+  return `<aside class="notes" aria-label="검토 메모"><h2>${n.title}</h2><p>${n.lead}</p>
+    <dl>${n.items.map(([t, d]) => `<div class="${t === '검토할 위험' ? 'risk' : ''}"><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></aside>`;
+}
+
+// ── 렌더링 ────────────────────────────────────────
+function frame(screen) {
+  const path = cur().view === 'U01' ? '/schedule' : '/schedule/drum';
+  const cls = `screen dir-${state.dir.toLowerCase()}`;
+  return isDesk()
+    ? `<div class="device-wrap"><div class="browser"><div class="browser-bar"><i></i><span>cheongsottae.app${path}</span></div><div class="${cls}">${screen}</div></div></div>`
+    : `<div class="device-wrap"><div class="phone"><div class="phone-status"><span>9:41</span><span>${path}</span></div><div class="${cls}">${screen}</div></div></div>`;
+}
+function render() {
+  const s = cur();
+  const key = `${state.dir}-${state.device}-${s.view}`;
+  const focusKey = document.activeElement?.dataset?.key;
+  const prevScroll = document.querySelector('.screen')?.scrollTop ?? 0;
+  const screen = state.dir === 'A' ? (s.view === 'U01' ? aHome() : aDetail()) : (s.view === 'U01' ? bHome() : bDetail());
+  const stage = document.getElementById('stage');
+  stage.className = `stage ${isDesk() ? 'is-desktop' : 'is-mobile'}`;
+  stage.innerHTML = frame(screen) + notesHtml();
+  document.querySelectorAll('[data-action="dir"],[data-action="device"],[data-action="view"]').forEach(b => {
+    const on = { dir: state.dir, device: state.device, view: s.view }[b.dataset.action] === b.dataset.v;
+    b.setAttribute('aria-pressed', String(on));
+  });
+  const sameScreen = key === last.key;
+  document.querySelector('.screen').scrollTop = sameScreen ? prevScroll : 0;
+  const target = focusKey && document.querySelector(`[data-key="${focusKey}"]`);
+  if (target) target.focus({ preventScroll: true });
+  else if (!sameScreen && last.key && focusKey) document.getElementById('screen-title')?.focus({ preventScroll: true });
+  last = { key, scroll: 0 };
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-action]');
+  if (!t || t.matches('input')) return;
+  const { action, v } = t.dataset;
+  if (action === 'dir') setShell({ dir: v });
+  else if (action === 'device') setShell({ device: v });
+  else if (action === 'view') setDir({ view: v, note: '' });
+  else if (action === 'open') setDir({ view: 'U05', note: '' });
+  else if (action === 'back') setDir({ view: 'U01', note: cur().done ? '드럼 세탁조 청소가 다가오는 청소로 옮겨졌어요.' : '' });
+  else if (action === 'reset') { state = { ...state, [state.dir]: blank() }; render(); }
+  else if (action === 'complete' && !cur().done) {
+    // R03·R04: 완료 기록 1건 + 다음 예정일, 체크는 다음 회차용으로 비움
+    setDir({ done: true, supplies: [], steps: [], note: `완료했어요. 다음 예정일은 ${md(addDays(TODAY, 30))}이에요.` });
+  }
+});
+document.addEventListener('change', e => {
+  const { action, kind, i } = e.target.dataset;
+  if (action === 'check') setDir({ [kind]: toggle(cur()[kind], Number(i)), note: '' });
+});
+render();
+</script>
+</body>
+</html>

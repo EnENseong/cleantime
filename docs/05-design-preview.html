@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>청소때 · B안 개선 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ── 디자인 토큰 (05-design-system.md와 동일) ───────── */
+:root{
+  --c-page:#EDECE6;--c-label:#FFFFFF;--c-sub:#F4F3EE;--c-ink:#141614;--c-mute:#545A55;--c-hair:#D6D6CF;
+  --c-today:#2347C6;--c-on-dark:#FFFFFF;--c-accent:#FFD43B;--c-overdue:#B3261E;
+  --c-done:#1D6A43;--c-done-bg:#E4F1E8;--c-dock-text:#D9DCD6;--c-focus:#2F6FEB;
+  --f-display:'Black Han Sans','IBM Plex Sans KR','Apple SD Gothic Neo',sans-serif;
+  --f-body:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  --r-label:14px;--r-row:10px;--r-pill:999px;
+  --line-strong:2.5px solid var(--c-ink);--line-box:2px solid var(--c-ink);
+}
+*{box-sizing:border-box}
+body{margin:0}
+:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}
+
+/* ── 서비스 화면 (iframe 안) ─────────────────────── */
+html.is-app{scroll-padding-bottom:132px}
+.c-app{min-height:100vh;background:var(--c-page);color:var(--c-ink);font:400 15px/1.5 var(--f-body)}
+.c-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2) var(--s4);padding:var(--s3) var(--s4);background:var(--c-ink);color:var(--c-on-dark)}
+.c-brand{font:400 20px/1.2 var(--f-display);letter-spacing:.02em}
+.c-brand::before{content:'';display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%;background:var(--c-accent);vertical-align:2px}
+.c-nav{display:flex;flex-wrap:wrap;gap:var(--s4);font-size:14px}
+.c-nav a,.c-nav span{color:var(--c-dock-text);text-decoration:none;padding:2px 0}
+.c-nav a[aria-current="page"]{color:var(--c-on-dark);font-weight:700;box-shadow:inset 0 -3px var(--c-accent)}
+.c-main{max-width:1180px;margin:0 auto;padding:var(--s5) var(--s4) var(--s6)}
+.c-date{margin:0;font-size:13px;font-weight:500;color:var(--c-mute);font-variant-numeric:tabular-nums}
+.c-h1{margin:2px 0 var(--s4);font:400 28px/1.2 var(--f-display)}
+.c-h1:focus{outline:none}
+.c-sec{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);margin:0 0 var(--s2);padding-top:var(--s2);border-top:var(--line-strong);font-size:15px;font-weight:700}
+.c-sec span{font-size:13px;font-weight:500;color:var(--c-mute);font-variant-numeric:tabular-nums}
+.c-home{display:grid;gap:28px}
+.c-flash{margin:0 0 var(--s5);padding:var(--s3) 14px;background:var(--c-done-bg);border:var(--line-box);border-color:var(--c-done);border-radius:var(--r-row);color:var(--c-done);font-weight:700}
+.c-flash:focus{outline:3px solid var(--c-focus);outline-offset:3px}
+
+/* 오늘 카드: 카드 전체가 링크 하나 (중첩 버튼 없음) */
+.c-card{display:block;color:inherit;text-decoration:none;background:var(--c-label);border:var(--line-strong);border-radius:var(--r-label);box-shadow:5px 5px 0 var(--c-ink);overflow:hidden}
+.c-card+.c-card{margin-top:var(--s4)}
+.c-card-band{display:block;padding:6px 14px;background:var(--c-today);color:var(--c-on-dark);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.c-card-body{display:block;padding:14px 14px var(--s3)}
+.c-card-name{display:block;font:400 28px/1.2 var(--f-display);word-break:keep-all;overflow-wrap:anywhere}
+.c-card-pack{display:block;margin-top:var(--s1);font-size:13px;color:var(--c-mute)}
+.c-card-prep{display:block;margin:0 14px;padding:10px 0 var(--s3);border-top:var(--line-box);word-break:keep-all;overflow-wrap:anywhere}
+.c-card-cta{display:flex;justify-content:space-between;gap:var(--s2);padding:var(--s3) 14px;background:var(--c-accent);border-top:var(--line-box);font-weight:700}
+.c-card:hover .c-card-cta span:first-child{text-decoration:underline}
+
+/* 밀린·다가오는 행 */
+.c-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
+.c-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--s3);align-items:center;min-height:56px;padding:10px 14px;background:var(--c-label);border:var(--line-box);border-radius:var(--r-row);color:inherit;text-decoration:none}
+.c-row.is-overdue{border-left:8px solid var(--c-overdue)}
+.c-row:hover .c-row-name{text-decoration:underline}
+.c-row-name{font-size:16px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.c-row-meta{grid-column:1;font-size:13px;color:var(--c-mute);font-variant-numeric:tabular-nums}
+.c-late{color:var(--c-overdue);font-weight:700}
+.c-tag-done{color:var(--c-done);font-weight:700}
+.c-chev{grid-column:2;grid-row:1/span 2;font-size:22px;line-height:1}
+.c-more{width:100%;min-height:44px;margin-top:var(--s2);padding:var(--s2) var(--s3);background:transparent;border:2px dashed var(--c-ink);border-radius:var(--r-row);color:var(--c-ink);font:700 14px var(--f-body);cursor:pointer}
+.c-more:hover{background:var(--c-label)}
+.c-none{margin:0;padding:var(--s3) 14px;background:var(--c-label);border:2px dashed #8B908C;border-radius:var(--r-row);color:var(--c-mute)}
+.c-empty{padding:var(--s5) var(--s4);background:var(--c-label);border:var(--line-strong);border-radius:var(--r-label)}
+.c-empty h2{margin:0 0 var(--s1);font:400 24px/1.25 var(--f-display)}
+.c-empty p{margin:0 0 var(--s4);color:var(--c-mute)}
+.c-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:44px;padding:10px 20px;background:var(--c-accent);border:var(--line-box);border-radius:var(--r-pill);color:var(--c-ink);font:700 15px var(--f-body);text-decoration:none;cursor:pointer}
+.c-btn:disabled{background:transparent;border-color:var(--c-accent);color:var(--c-accent);cursor:default}
+.c-stub{padding:var(--s5) var(--s4);background:var(--c-label);border:2px dashed #8B908C;border-radius:var(--r-label)}
+.c-stub p{margin:0 0 var(--s3)}
+
+/* 상세 */
+.c-back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:var(--s2);color:var(--c-ink);font-weight:700;text-decoration:none}
+.c-back:hover{text-decoration:underline}
+.c-front{background:var(--c-label);border:var(--line-strong);border-radius:var(--r-label);box-shadow:5px 5px 0 var(--c-ink);overflow:hidden}
+.c-status{margin:0;padding:6px 14px;font-size:14px;font-weight:700;color:var(--c-on-dark);background:var(--c-today)}
+.c-status.is-overdue{background:var(--c-overdue)}
+.c-status.is-upcoming{background:var(--c-sub);color:var(--c-ink);border-bottom:1px solid var(--c-hair)}
+.c-status.is-done{background:var(--c-done)}
+.c-front-body{padding:14px}
+.c-front .c-h1{margin:0;word-break:keep-all;overflow-wrap:anywhere}
+.c-pack{margin:var(--s1) 0 0;font-size:13px;color:var(--c-mute)}
+.c-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;border-top:var(--line-box)}
+.c-meta div{padding:var(--s2) var(--s3);border-right:1px solid var(--c-hair)}
+.c-meta div:last-child{border-right:0}
+.c-meta dt{font-size:12px;font-weight:700;color:var(--c-mute)}
+.c-meta dd{margin:0;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.c-cols{display:grid;gap:var(--s4);margin-top:var(--s5)}
+.c-panel{background:var(--c-label);border:var(--line-box);border-radius:12px;overflow:hidden}
+.c-panel h2{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);margin:0;padding:10px 14px;background:var(--c-sub);border-bottom:var(--line-box);font-size:16px}
+.c-panel h2 span{font-size:14px;font-variant-numeric:tabular-nums}
+.c-checks{list-style:none;margin:0;padding:0}
+.c-checks label{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:var(--s3);align-items:center;min-height:52px;padding:10px 14px;border-bottom:1px solid var(--c-hair);cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}
+.c-checks.is-steps label{grid-template-columns:24px 26px minmax(0,1fr)}
+.c-box{appearance:none;-webkit-appearance:none;margin:0;width:24px;height:24px;border:var(--line-box);border-radius:6px;background:var(--c-label);cursor:pointer}
+.c-box:checked{background:var(--c-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E") center/16px no-repeat}
+.c-qty{font-size:13px;color:var(--c-mute)}
+.c-no{font-size:13px;font-weight:700;color:var(--c-today);font-variant-numeric:tabular-nums}
+.c-fine{margin:0;padding:var(--s3) 14px;font-size:13px;color:var(--c-mute)}
+.c-fine h3{margin:0 0 var(--s1);font-size:13px;color:var(--c-ink)}
+.c-fine ul{margin:0;padding-left:18px}
+.c-logs{list-style:none;margin:0;padding:0}
+.c-logs li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s1) var(--s3);padding:10px 14px;border-bottom:1px solid var(--c-hair);font-variant-numeric:tabular-nums}
+.c-logs li:last-child{border-bottom:0}
+.c-logs span:last-child{color:var(--c-mute);font-size:13px}
+.c-dock{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2) var(--s3);margin:var(--s5) calc(var(--s4) * -1) calc(var(--s6) * -1);padding:var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom,0px));background:var(--c-ink);color:var(--c-on-dark)}
+.c-dock p{margin:0;font-size:13px;color:var(--c-dock-text)}
+
+@media (min-width:900px){
+  html.is-app{scroll-padding-bottom:0}
+  .c-main{padding:28px var(--s6) 48px}
+  .c-h1{font-size:34px}
+  .c-home{grid-template-columns:minmax(0,1.6fr) repeat(var(--rest,2),minmax(0,1fr));gap:var(--s5);align-items:start}
+  .c-card-name{font-size:32px}
+  .c-cols{grid-template-columns:1fr 1fr;grid-template-areas:"sup steps" "logs steps";align-items:start}
+  .c-cols>:nth-child(1){grid-area:sup}.c-cols>:nth-child(2){grid-area:steps}.c-cols>:nth-child(3){grid-area:logs}
+  .c-dock{position:static;margin:var(--s5) 0 0;border-radius:12px}
+}
+
+/* ── 검토 셸 (서비스 화면 바깥) ──────────────────── */
+.sh{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;max-width:1500px;margin:auto;padding:24px 20px 48px;background:#E3E2DC;color:#1E2320;font:15px/1.55 var(--f-body);min-height:100vh}
+body:has(.sh){background:#E3E2DC}
+@media (max-width:900px){.sh{grid-template-columns:minmax(0,1fr)}}
+.sh h1{margin:0 0 4px;font-size:20px}
+.sh-sub{margin:0 0 16px;color:#4F5551;font-size:14px}
+.sh fieldset{margin:0 0 16px;padding:12px 14px;border:1px solid #BEBCB3;border-radius:12px;background:#fff}
+.sh legend{padding:0 6px;font-size:13px;font-weight:700}
+.sh label{display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:start;padding:6px 0;cursor:pointer}
+.sh label input{margin:4px 0 0}
+.sh label small{display:block;color:#4F5551;font-size:12px}
+.sh-links{display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none;font-size:14px}
+.sh-links a{color:#1E3FA8}
+.sh-note{margin:0;font-size:13px;color:#4F5551}
+.sh-badge{display:inline-block;margin-bottom:10px;padding:2px 10px;border-radius:999px;background:#1E2320;color:#fff;font-size:12px;font-weight:700}
+.sh-stage{min-width:0}
+.sh-cap{margin:0 0 8px;font-size:13px;color:#4F5551;font-variant-numeric:tabular-nums}
+.sh-vp{position:relative;overflow:hidden}
+.sh-vp iframe{display:block;border:0;background:#fff;transform-origin:0 0;box-shadow:0 0 0 1px #9C9A92,0 24px 40px -28px rgba(0,0,0,.5);border-radius:6px}
+</style>
+</head>
+<body>
+<script>
+// ── 공통 날짜 도구 (기준일 고정: R02 일수 모델) ─────────
+const TODAY = '2026-11-26';
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const toDate = s => new Date(s + 'T00:00:00Z');
+const addDays = (s, n) => { const d = toDate(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const daysFrom = (a, b) => Math.round((toDate(b) - toDate(a)) / 86400000);
+const md = s => `${toDate(s).getUTCMonth() + 1}.${toDate(s).getUTCDate()} (${WD[toDate(s).getUTCDay()]})`;
+const rel = d => (d < 0 ? `${-d}일 지남` : d === 0 ? '오늘' : `${d}일 후`);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ── 시안 데이터: 루틴 원본 (준비물·방법 문구는 시연용 예시) ─
+const ROUTINES = Object.freeze({
+  drum: { name: '드럼 세탁조 청소', pack: '드럼 세탁조·고무패킹 관리', place: '드럼 세탁기', cycle: 30,
+    supplies: [['드럼 세탁기용 세탁조 클리너', '클리너', '1회분'], ['고무장갑', '고무장갑', '1켤레'], ['마른 수건', '마른 수건', '2장'], ['부드러운 솔 또는 칫솔', '솔', '선택']],
+    criteria: ['포장에 ‘드럼용’ 또는 ‘드럼 겸용’ 표시 확인', '설명서의 클리너 투입 위치와 통세척 코스 확인', '염소계와 산소계 세정제를 섞지 않기'],
+    steps: ['세탁조를 비우고 고무패킹 사이 이물질 꺼내기', '설명서에 적힌 위치에 클리너 넣기', '세탁조 청소(통세척) 코스 실행', '고무패킹과 문 안쪽 물기 닦기', '문과 세제함을 열어 두고 말리기'] },
+  drain: { name: '배수구 청소', pack: '배수구 심층 세척', place: '주방 싱크대', cycle: 30,
+    supplies: [['배수구용 세정제', '세정제', '1회분'], ['고무장갑', '고무장갑', '1켤레'], ['낡은 칫솔', '칫솔', '1개'], ['비닐봉지', '비닐봉지', '1장']],
+    criteria: ['용기에 적힌 사용 가능 배관 재질 확인', '다른 세정제와 섞지 않기'],
+    steps: ['거름망을 꺼내 찌꺼기 버리기', '거름망과 입구를 칫솔로 닦기', '세정제를 표시된 양만큼 붓고 안내 시간 기다리기', '물을 충분히 흘려 헹구기', '거름망 다시 끼우기'] },
+  pet: { name: '반려동물 침구 세탁', pack: '반려동물 가정 침구 관리', place: '방석·담요', cycle: 30,
+    supplies: [['테이프 클리너', '테이프 클리너', '1개'], ['저자극 세제', '저자극 세제', '1회분'], ['세탁망', '세탁망', '1개']],
+    criteria: ['세탁 라벨의 물 온도와 건조 방법 확인', '향이 강한 섬유유연제는 피하기'],
+    steps: ['테이프 클리너로 털 먼저 떼기', '지퍼·벨크로를 잠그고 세탁망에 넣기', '라벨 표시대로 세탁', '완전히 말린 뒤 다시 깔기'] },
+  fan: { name: '욕실 환풍기 청소', pack: '시안용 가상 루틴', place: '욕실 천장', cycle: 60,
+    supplies: [['안정적인 발판', '발판', '1개'], ['중성세제', '중성세제', '소량'], ['마른 걸레', '마른 걸레', '2장'], ['고무장갑', '고무장갑', '1켤레']],
+    criteria: ['전원을 끈 뒤 작업', '덮개 분리 방법은 제품 설명서 확인'],
+    steps: ['환풍기 전원 끄기', '덮개 분리하기', '덮개를 중성세제로 씻고 말리기', '팬 주변 먼지 닦기', '덮개 다시 끼우기'] },
+  bedding: { name: '이불 빨래', pack: '이불·베개 장기 관리', place: '침구', cycle: 90,
+    supplies: [['중성세제', '중성세제', '1회분'], ['큰 세탁망', '세탁망', '1개'], ['건조대 또는 코인 건조기', '건조대', '—']],
+    criteria: ['세탁 라벨의 세탁 가능 여부 확인', '충전재가 뭉치지 않게 완전히 건조'],
+    steps: ['세탁 라벨 확인', '큰 세탁망에 넣기', '표시된 코스로 세탁', '완전히 말리기'] },
+});
+const SOURCE = '예시 콘텐츠 · 공개 전 제조사·공식 안내로 교체 예정';
+const BASE_DUE = { drum: '2026-11-26', drain: '2026-11-23', pet: '2026-11-20', fan: '2026-11-12', bedding: '2026-12-03' };
+const SCENARIOS = Object.freeze({
+  base: { label: '밀린 청소 3건 (핵심)', desc: '오늘 1 · 밀림 3 · 예정 1', due: BASE_DUE },
+  round1: { label: '1회차 예시 데이터', desc: '오늘 1 · 밀림 1 · 예정 1 · 전후 비교용', due: { drum: BASE_DUE.drum, drain: BASE_DUE.drain, bedding: BASE_DUE.bedding } },
+  long: { label: '긴 한글 제목', desc: '핵심 장면 + 긴 청소명 2건', due: BASE_DUE,
+    names: { drum: '드럼 세탁기 세탁조와 고무패킹, 세제 투입구까지 한 번에 청소하기', fan: '욕실 천장 환풍기 덮개 분리하고 먼지·곰팡이 닦아내기' } },
+  noToday: { label: '오늘 일정 없음', desc: '오늘 0 · 밀림 3 · 예정 2', due: { ...BASE_DUE, drum: '2026-12-10' } },
+  overdueOnly: { label: '밀린 일정만', desc: '오늘 0 · 밀림 3 · 예정 0 · 1회차 오류 조건', due: { drain: BASE_DUE.drain, pet: BASE_DUE.pet, fan: BASE_DUE.fan } },
+  futureOnly: { label: '다가오는 일정만', desc: '오늘 0 · 밀림 0 · 예정 2', due: { bedding: BASE_DUE.bedding, drum: '2026-12-10' } },
+  empty: { label: '가입 직후 (0건)', desc: '등록된 일정 없음', due: {} },
+});
+const params = new URLSearchParams(location.search);
+const scenarioKey = SCENARIOS[params.get('s')] ? params.get('s') : 'base';
+
+if (params.has('app')) document.documentElement.classList.add('is-app');
+</script>
+
+<script>
+// ══ 서비스 화면 ═══════════════════════════════════════
+function buildItems(key) {
+  const sc = SCENARIOS[key];
+  return Object.entries(sc.due).map(([id, due]) => {
+    const r = ROUTINES[id];
+    const last = addDays(due, -r.cycle);
+    return { id, ...r, name: sc.names?.[id] ?? r.name, due, last, history: [{ due: last, done: last }] };
+  });
+}
+let app = { items: buildItems(scenarioKey), expanded: false, checks: {}, doneToday: [], flash: null };
+let route = { view: 'U01', id: null };
+
+const findItem = id => app.items.find(x => x.id === id);
+const withD = x => ({ ...x, d: daysFrom(TODAY, x.due) });
+const byDue = (a, b) => a.due.localeCompare(b.due);
+const checksOf = id => ({ supplies: [], steps: [], ...app.checks[id] });
+function groups() {
+  const all = app.items.map(withD).sort(byDue);
+  return { today: all.filter(x => x.d === 0), overdue: all.filter(x => x.d < 0), upcoming: all.filter(x => x.d > 0) };
+}
+function parseRoute() {
+  const h = location.hash.replace(/^#/, '');
+  const m = h.match(/^\/schedule\/([\w-]+)$/);
+  if (m) return { view: 'U05', id: m[1] };
+  if (h === '/packs') return { view: 'U02', id: null };
+  return { view: 'U01', id: null };
+}
+
+function barHtml() {
+  const cur = v => (route.view === v || (v === 'U01' && route.view === 'U05') ? ' aria-current="page"' : '');
+  return `<header class="c-bar"><span class="c-brand">청소때</span>
+    <nav class="c-nav" aria-label="주 메뉴"><a href="#/schedule"${cur('U01')}>내 일정</a><a href="#/packs"${cur('U02')}>전시관</a><span>내 계정</span></nav></header>`;
+}
+
+// ── U01 내 일정 ────────────────────────────────────
+function todayCard(x) {
+  const prep = x.supplies.map(s => s[1]).join(', ');
+  return `<a class="c-card" href="#/schedule/${x.id}" data-id="${x.id}">
+    <span class="c-card-band">${md(x.due)} · ${x.cycle}일마다</span>
+    <span class="c-card-body"><span class="c-card-name">${esc(x.name)}</span><span class="c-card-pack">${esc(x.pack)} · ${esc(x.place)}</span></span>
+    <span class="c-card-prep"><b>준비물 ${x.supplies.length}가지</b> · ${esc(prep)}</span>
+    <span class="c-card-cta"><span>준비물·방법 보기</span><span aria-hidden="true">→</span></span></a>`;
+}
+function rowHtml(x) {
+  const done = app.doneToday.includes(x.id);
+  const meta = x.d < 0
+    ? `<b class="c-late">${rel(x.d)}</b> · ${md(x.due)}`
+    : `${md(x.due)} · ${rel(x.d)}${done ? ' · <span class="c-tag-done">오늘 완료</span>' : ''}`;
+  return `<li><a class="c-row${x.d < 0 ? ' is-overdue' : ''}" href="#/schedule/${x.id}" data-id="${x.id}">
+    <span class="c-row-name">${esc(x.name)}</span><span class="c-row-meta">${meta}</span><span class="c-chev" aria-hidden="true">›</span></a></li>`;
+}
+function overdueSection(list) {
+  if (!list.length) return '';
+  const shown = app.expanded ? list : list.slice(0, 1);
+  const rest = list.length - 1;
+  const more = rest > 0
+    ? `<button type="button" class="c-more" data-act="more" aria-expanded="${app.expanded}" aria-controls="overdue-list">${app.expanded ? '접기' : `나머지 ${rest}건 펼치기`}</button>`
+    : '';
+  return `<section aria-labelledby="h-overdue"><h2 class="c-sec" id="h-overdue">밀린 청소 <span>${list.length}건${rest > 0 && !app.expanded ? ' · 가장 오래된 1건 표시' : ''}</span></h2>
+    <ul class="c-list" id="overdue-list">${shown.map(rowHtml).join('')}</ul>${more}</section>`;
+}
+function homeHtml() {
+  const g = groups();
+  const flash = app.flash
+    ? `<p class="c-flash" id="flash" tabindex="-1">✓ ${esc(app.flash.name)} 완료 · 다음 청소 ${md(app.flash.next)}</p>` : '';
+  const head = `<p class="c-date">${md(TODAY)}</p><h1 class="c-h1" tabindex="-1">내 청소 일정</h1><div role="status">${flash}</div>`;
+  if (!app.items.length) {
+    return `${head}<section class="c-empty" aria-labelledby="h-empty"><h2 id="h-empty">아직 등록한 청소가 없어요</h2>
+      <p>우리 집에 맞는 루틴을 고르면 준비물과 청소일이 함께 저장돼요.</p><a class="c-btn" href="#/packs">첫 루틴 찾기</a></section>`;
+  }
+  const today = `<section aria-labelledby="h-today"><h2 class="c-sec" id="h-today">오늘 할 청소 <span>${g.today.length}건</span></h2>
+    ${g.today.length ? g.today.map(todayCard).join('') : '<p class="c-none">오늘 예정된 청소가 없어요.</p>'}</section>`;
+  const upcoming = g.upcoming.length
+    ? `<section aria-labelledby="h-up"><h2 class="c-sec" id="h-up">다가오는 청소 <span>${g.upcoming.length}건</span></h2><ul class="c-list">${g.upcoming.map(rowHtml).join('')}</ul></section>` : '';
+  const rest = (g.overdue.length ? 1 : 0) + (g.upcoming.length ? 1 : 0);
+  return `${head}<div class="c-home" style="--rest:${rest}">${today}${overdueSection(g.overdue)}${upcoming}</div>`;
+}
+
+// ── U05 내 청소 상세 ───────────────────────────────
+function statusOf(x) {
+  if (app.doneToday.includes(x.id)) return ['is-done', `오늘 완료 · 다음 청소 ${md(x.due)} · ${rel(x.d)}`];
+  if (x.d < 0) return ['is-overdue', `밀린 청소 · ${rel(x.d)}`];
+  if (x.d === 0) return ['', `오늘 할 청소 · ${md(x.due)}`];
+  return ['is-upcoming', `다가오는 청소 · ${rel(x.d)}`];
+}
+function checkList(x, kind, items, row) {
+  const on = checksOf(x.id)[kind];
+  return `<ul class="c-checks${kind === 'steps' ? ' is-steps' : ''}">${items.map((it, i) => `<li><label>
+    <input type="checkbox" class="c-box" data-id="${x.id}" data-kind="${kind}" data-i="${i}" ${on.includes(i) ? 'checked' : ''}>${row(it, i)}</label></li>`).join('')}</ul>`;
+}
+function dockText(x) {
+  if (app.doneToday.includes(x.id)) return `다음 청소 ${md(x.due)} · 오늘은 다시 완료할 수 없어요`;
+  const c = checksOf(x.id);
+  return `준비물 ${c.supplies.length}/${x.supplies.length} · 방법 ${c.steps.length}/${x.steps.length} · 체크와 별개로 완료할 수 있어요`;
+}
+function detailHtml(id) {
+  const raw = findItem(id);
+  if (!raw) return `<a class="c-back" href="#/schedule">← 내 일정</a><h1 class="c-h1" tabindex="-1">일정을 찾을 수 없어요</h1><p>시나리오가 바뀌었거나 삭제된 일정이에요.</p>`;
+  const x = withD(raw), c = checksOf(id), done = app.doneToday.includes(id);
+  const [cls, status] = statusOf(x);
+  const banner = done ? `<p class="c-flash" id="flash" tabindex="-1">✓ 오늘 완료했어요 · 다음 청소 ${md(x.due)}</p>` : '';
+  const supplies = `<section class="c-panel" aria-labelledby="h-sup"><h2 id="h-sup">① 준비물 <span data-count="supplies">${c.supplies.length}/${x.supplies.length}</span></h2>
+    ${checkList(x, 'supplies', x.supplies, s => `<span>${esc(s[0])}</span><span class="c-qty">${esc(s[2])}</span>`)}
+    <div class="c-fine"><h3>고르는 기준</h3><ul>${x.criteria.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div></section>`;
+  const steps = `<section class="c-panel" aria-labelledby="h-steps"><h2 id="h-steps">② 방법 <span data-count="steps">${c.steps.length}/${x.steps.length}</span></h2>
+    ${checkList(x, 'steps', x.steps, (t, i) => `<span class="c-no">${String(i + 1).padStart(2, '0')}</span><span>${esc(t)}</span>`)}
+    <p class="c-fine">출처: ${SOURCE}</p></section>`;
+  const logs = `<section class="c-panel" aria-labelledby="h-logs"><h2 id="h-logs">완료 기록 <span>${x.history.length}회</span></h2>
+    <ul class="c-logs">${x.history.map(h => { const late = daysFrom(h.due, h.done); return `<li><span>${md(h.done)}</span><span>${late > 0 ? `예정보다 ${late}일 늦게 완료` : '예정일에 완료'}</span></li>`; }).join('')}</ul></section>`;
+  return `<a class="c-back" href="#/schedule">← 내 일정</a><div role="status">${banner}</div>
+    <header class="c-front"><p class="c-status ${cls}">${status}</p>
+      <div class="c-front-body"><h1 class="c-h1" tabindex="-1">${esc(x.name)}</h1><p class="c-pack">${esc(x.pack)} · ${esc(x.place)}</p></div>
+      <dl class="c-meta"><div><dt>청소 기한</dt><dd>${md(x.due)}</dd></div><div><dt>주기</dt><dd>${x.cycle}일마다</dd></div><div><dt>지난 완료</dt><dd>${md(x.last)}</dd></div></dl></header>
+    <div class="c-cols">${supplies}${steps}${logs}</div>
+    <div class="c-dock"><p id="dock-text">${dockText(x)}</p>
+      <button type="button" class="c-btn" data-act="complete" data-id="${id}" ${done ? 'disabled' : ''}>${done ? '오늘 완료함' : '오늘 청소 완료'}</button></div>`;
+}
+
+function stubHtml() {
+  return `<a class="c-back" href="#/schedule">← 내 일정</a><p class="c-date">U02 · /packs</p><h1 class="c-h1" tabindex="-1">루틴 전시관</h1>
+    <div class="c-stub"><p><b>‘첫 루틴 찾기’의 목적지예요.</b></p><p>전시관 화면은 02 화면 명세 U02를 따르며, 이번 시안에서는 이동 경로만 확인할 수 있어요.</p></div>`;
+}
+
+// ── 렌더링과 상호작용 ──────────────────────────────
+function renderApp(focus) {
+  const view = route.view === 'U05' ? detailHtml(route.id) : route.view === 'U02' ? stubHtml() : homeHtml();
+  document.body.innerHTML = `<div class="c-app">${barHtml()}<main class="c-main" id="main">${view}</main></div>`;
+  const el = focus && document.querySelector(focus);
+  if (el) el.focus({ preventScroll: focus === '[data-act="more"]' });
+}
+function onRoute() {
+  const prev = route;
+  route = parseRoute();
+  if (route.view === 'U05' && app.flash && app.flash.id !== route.id) app = { ...app, flash: null };
+  const backHome = route.view === 'U01' && prev.view === 'U05';
+  window.scrollTo(0, 0);
+  // 방금 완료하고 돌아오면 완료 피드백, 아니면 보던 일정 행, 둘 다 없으면 제목에 포커스
+  const justDone = backHome && app.flash?.id === prev.id;
+  renderApp(justDone ? '#flash' : backHome ? `[data-id="${prev.id}"]` : '.c-h1');
+  if (document.activeElement === document.body) document.querySelector('.c-h1')?.focus();
+}
+// R03: 완료 기록 1건 + 다음 예정일 = 실제 완료일 + 주기, 같은 날 중복 완료 방지
+function complete(id) {
+  if (app.doneToday.includes(id)) return;
+  const x = findItem(id);
+  const next = addDays(TODAY, x.cycle);
+  app = {
+    ...app,
+    items: app.items.map(it => (it.id === id ? { ...it, due: next, last: TODAY, history: [{ due: it.due, done: TODAY }, ...it.history] } : it)),
+    doneToday: [...app.doneToday, id],
+    checks: { ...app.checks, [id]: { supplies: [], steps: [] } }, // R04: 다음 회차는 빈 체크리스트
+    flash: { id, name: x.name, next },
+  };
+  window.scrollTo(0, 0);
+  renderApp('#flash');
+}
+function toggleCheck(box) {
+  const { id, kind } = box.dataset, i = Number(box.dataset.i);
+  const cur = checksOf(id);
+  const list = box.checked ? [...cur[kind], i] : cur[kind].filter(v => v !== i);
+  app = { ...app, checks: { ...app.checks, [id]: { ...cur, [kind]: list } } };
+  const x = findItem(id);
+  document.querySelector(`[data-count="${kind}"]`).textContent = `${list.length}/${x[kind].length}`;
+  document.getElementById('dock-text').textContent = dockText(x);
+}
+function startApp() {
+  route = parseRoute();
+  renderApp(null);
+  window.addEventListener('hashchange', onRoute);
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-act]');
+    if (!t) return;
+    if (t.dataset.act === 'more') { app = { ...app, expanded: !app.expanded }; renderApp('[data-act="more"]'); }
+    if (t.dataset.act === 'complete') complete(t.dataset.id);
+  });
+  document.addEventListener('change', e => { if (e.target.matches('.c-box')) toggleCheck(e.target); });
+}
+
+// ══ 검토 셸 (서비스 화면 바깥) ═══════════════════════
+const WIDTHS = { 320: ['320 × 640', 640, '가로 넘침 확인'], 390: ['390 × 800', 800, '모바일 기준'], 1280: ['1280 × 820', 820, '데스크톱'] };
+let shell = { s: scenarioKey, w: 390 };
+function startShell() {
+  const radios = (name, entries, cur) => entries.map(([v, label, small]) => `<label><input type="radio" name="${name}" value="${v}" ${String(v) === String(cur) ? 'checked' : ''}>
+    <span>${label}<small>${small}</small></span></label>`).join('');
+  document.body.innerHTML = `<div class="sh">
+    <aside aria-label="시안 검토 도구">
+      <span class="sh-badge">2회차 · B안 채택 후 개선</span>
+      <h1>청소때 B안 개선 시안</h1>
+      <p class="sh-sub">U01 내 일정 · U05 내 청소 상세 · 기준일 ${TODAY} (목)</p>
+      <fieldset><legend>일정 상황</legend>${radios('s', Object.entries(SCENARIOS).map(([k, v]) => [k, v.label, v.desc]), shell.s)}</fieldset>
+      <fieldset><legend>화면 폭 (iframe 뷰포트)</legend>${radios('w', Object.entries(WIDTHS).map(([k, v]) => [k, `${k}px`, v[2]]), shell.w)}</fieldset>
+      <ul class="sh-links">
+        <li><a id="sh-open" href="?app=1&amp;s=${shell.s}" target="_blank" rel="noopener">서비스 화면만 새 탭으로 열기</a></li>
+        <li><a href="04-design-directions.html">1회차 A/B 비교본 (보존)</a></li>
+        <li><a href="05-design-system.md">디자인 시스템 문서</a></li>
+      </ul>
+      <p class="sh-note">이 도구는 서비스 화면 밖에 있어요. 상황을 바꾸면 시안 상태(체크·완료)가 처음으로 돌아가요. 완료 직후 상태는 ‘밀린 청소 3건’에서 오늘 일정을 완료해 확인하세요.</p>
+    </aside>
+    <section class="sh-stage" aria-label="서비스 화면 미리보기"><p class="sh-cap" id="cap"></p><div class="sh-vp" id="vp"><iframe id="frame" title="청소때 서비스 화면"></iframe></div></section></div>`;
+  const frame = document.getElementById('frame');
+  const fit = () => {
+    const [cap, h] = WIDTHS[shell.w];
+    const avail = document.getElementById('vp').parentElement.clientWidth;
+    const scale = Math.min(1, avail / shell.w);
+    Object.assign(frame.style, { width: `${shell.w}px`, height: `${h}px`, transform: `scale(${scale})` });
+    document.getElementById('vp').style.height = `${h * scale}px`;
+    document.getElementById('cap').textContent = `${cap}${scale < 1 ? ` · 창이 좁아 ${Math.round(scale * 100)}%로 축소 표시 (뷰포트 폭은 그대로)` : ''}`;
+  };
+  const load = () => {
+    frame.src = `?app=1&s=${shell.s}`;
+    document.getElementById('sh-open').href = `?app=1&s=${shell.s}`;
+  };
+  document.addEventListener('change', e => {
+    if (e.target.name === 's') { shell = { ...shell, s: e.target.value }; load(); }
+    if (e.target.name === 'w') { shell = { ...shell, w: Number(e.target.value) }; fit(); }
+  });
+  window.addEventListener('resize', fit);
+  load();
+  fit();
+}
+
+if (params.has('app')) startApp(); else startShell();
+</script>
+</body>
+</html>

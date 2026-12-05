@@ -1,0 +1,657 @@
+/* 11-2B U01 내 일정: 대표 일정 한 건(진한 파랑 카드) + 나머지 오늘·밀림 + 날짜 열 예정표
+   대표만 크게, 나머지는 가는 구분선 행. 날짜 열은 숫자를 크게(파랑, 밀림은 빨강) */
+
+.dateLine {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary {
+  margin: calc(var(--s2) * -1) 0 var(--s4);
+  color: var(--c-mute);
+  font-size: 15px;
+}
+
+.lateJump {
+  margin: -12px 0;
+  padding: 12px 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--c-overdue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* 좁은 화면은 문서 순서대로 한 줄: 대표 → 달력 → 고른 날 → 오늘·밀림 → 목록 */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--s4);
+  /* 달력이 접히고 펴질 때 브라우저가 스크롤을 대신 맞추지 않게 */
+  overflow-anchor: none;
+}
+
+.now {
+  display: grid;
+  gap: var(--s5);
+  align-content: start;
+  min-width: 0;
+}
+
+.now:empty {
+  display: none;
+}
+
+.restArea {
+  position: relative;
+  display: grid;
+  gap: var(--s4);
+}
+
+.listArea {
+  position: relative;
+  min-width: 0;
+}
+
+/* 요약을 눌러 올 때 화면 끝에 바로 맞춘다(전역 아래 여백은 고정 막대가 있는 화면용) */
+.result {
+  scroll-margin-bottom: -120px;
+}
+
+/* ── ⋯ 날짜 변경: 링크인 카드와 줄 옆에 얹는다 ── */
+.item,
+.focusBox {
+  position: relative;
+}
+
+.focusBox {
+  display: grid;
+}
+
+.moreButton {
+  position: absolute;
+  right: 0;
+  top: calc(50% - 22px);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  font: 700 22px/1 var(--f-body);
+  color: var(--c-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--t-hover);
+}
+
+.focusBox .moreButton {
+  top: 4px;
+  right: 6px;
+  color: var(--c-on-dark);
+}
+
+.moreButton:active {
+  background: var(--c-press);
+  transition: none;
+}
+
+.focusBox .moreButton:active {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* 창이 열려 있는 동안 어느 버튼에서 열었는지 */
+.moreButton[aria-expanded='true'] {
+  background: var(--c-press);
+}
+
+.focusBox .moreButton[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.moreButton[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.item[data-more='true'] .row {
+  padding-right: 44px;
+}
+
+.focusBox[data-more='true'] .flag {
+  padding-right: 40px;
+}
+
+@media (hover: hover) {
+  .moreButton:hover {
+    background: var(--c-sub);
+  }
+
+  .focusBox .moreButton:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+}
+
+/* 날짜를 옮겨 건수가 바뀔 때 요약이 두 줄로 넘어가면 아래가 통째로 움직인다 */
+@media (max-width: 350px) {
+  .summary {
+    font-size: 13px;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* 좁은 화면: ⋯가 화살표 자리를 쓴다(글 폭을 지킨다) */
+@media (max-width: 899px) {
+  .item[data-more='true'] .row {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .item[data-more='true'] .row > :last-child:not(.rowMain) {
+    display: none;
+  }
+}
+
+/* ── 대표 카드 ── */
+.focus {
+  --focus-pad: 20px;
+  display: grid;
+  gap: var(--s2);
+  padding: var(--focus-pad);
+  background: #203d76;
+  border-radius: var(--r-panel);
+  color: var(--c-on-dark);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--t-hover);
+}
+
+.flag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  color: #ffe49a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 노란 알약은 누르는 것에만 쓰므로 글자로만 */
+.flag b {
+  color: var(--c-on-dark);
+}
+
+.focusTitle {
+  margin-top: var(--s1);
+  font: 400 clamp(28px, 8vw, 44px) / 1.15 var(--f-display);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.focusInfo {
+  display: grid;
+  gap: var(--s2);
+}
+
+.focusAreas {
+  font-size: 16px;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+.focusLabel {
+  margin-right: 4px;
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  vertical-align: 2px;
+}
+
+.focusMeta {
+  color: #d9e1f4;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.focusFoot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.focusGo {
+  flex: none;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: var(--s2);
+  padding: 8px 18px;
+  background: var(--c-accent);
+  border-radius: var(--r-pill);
+  color: var(--c-ink);
+  font-weight: 700;
+  transition: background-color var(--t-hover);
+}
+
+.focusGo span {
+  transition: transform var(--t-hover) var(--e-out);
+}
+
+/* 먼지: 카드 아랫변에 앉아 있다. 가만히 있을 때는 움직이지 않는다 */
+.dust {
+  position: relative;
+  flex: 0 1 auto;
+  width: 50px;
+  min-width: 0;
+  height: 44px;
+  margin-bottom: calc(-1 * var(--focus-pad));
+  overflow-x: clip;
+}
+
+.dust[data-count='2'] {
+  width: 76px;
+}
+
+.dust::before,
+.dust::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  width: 50px;
+  height: 44px;
+  background: url('../../assets/dust.webp') 50% 100% / contain no-repeat;
+  transform-origin: 50% 100%;
+  transition: transform var(--t-pick) var(--e-out);
+}
+
+.dust::before,
+.dust[data-count='2']::after {
+  content: '';
+}
+
+.dust::after {
+  right: 46px;
+  width: 30px;
+  height: 27px;
+}
+
+@media (hover: hover) {
+  .focus:hover {
+    background: #19336a;
+  }
+
+  .focus:hover .focusGo {
+    background: var(--c-accent-up);
+  }
+
+  .focus:hover .focusGo span {
+    transform: translateX(calc(4px * var(--m)));
+  }
+
+  .focus:hover .dust::before {
+    transform: translateY(calc(-5px * var(--m)));
+  }
+
+  .focus:hover .dust::after {
+    transform: translateY(calc(-3px * var(--m)));
+  }
+}
+
+.focus:active .focusGo {
+  background: var(--c-accent-down);
+  box-shadow: inset 0 3px 0 rgba(20, 22, 20, 0.28);
+  transition: none;
+}
+
+.focus:active .dust::before,
+.focus:active .dust::after {
+  transform: scale(calc(1 + 0.1 * var(--m)), calc(1 - 0.22 * var(--m)));
+  transition-duration: var(--t-press);
+}
+
+.focus:focus-visible {
+  outline-offset: 4px;
+}
+
+/* ── 나머지 오늘·밀림 ── */
+.restTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--c-ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.restTitle span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-mute);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── 다가오는 청소 · 고른 날 ── */
+.pickedHead {
+  position: relative;
+}
+
+.pickedHead .restTitle {
+  padding-right: 80px;
+}
+
+.clear {
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  min-height: 44px;
+  padding: 0 2px;
+  background: none;
+  border: 0;
+  font: 700 14px var(--f-body);
+  color: var(--c-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.rangeTitle {
+  margin: var(--s3) 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-mute);
+}
+
+.none {
+  margin: var(--s3) 0 0;
+  color: var(--c-mute);
+}
+
+/* 한 줄 = 링크 하나: 날짜 열 + 이름·고른 곳·상대 날짜 */
+.row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 64px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--c-hair);
+  color: var(--c-ink);
+  text-decoration: none;
+}
+
+button.row {
+  width: 100%;
+  background: none;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.jumpLabel {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-done);
+}
+
+/* 화살표 자리의 표시. 줄 높이와 글 폭을 바꾸지 않게 오른쪽 아래에 얹는다. 테두리는 달력의 고른 칸과 같다 */
+.pickedTag {
+  position: absolute;
+  right: 0;
+  bottom: 9px;
+  padding: 0 5px;
+  border: var(--line-box);
+  border-radius: 5px;
+  background: var(--c-label);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+/* 예상은 확정 일정보다 가볍게: 점선 구분선, 보통 굵기 */
+.row[data-forecast] {
+  border-bottom-style: dashed;
+  border-bottom-color: var(--c-dash);
+}
+
+.row[data-forecast] .rowTitle {
+  font-weight: 500;
+}
+
+.row[data-forecast] .rowAreas {
+  font-weight: 400;
+}
+
+.row[data-forecast] .rowMeta {
+  word-break: keep-all;
+}
+
+.row[data-forecast] .stamp {
+  color: var(--c-mute);
+}
+
+.caveat {
+  margin: var(--s2) 0 0;
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.date {
+  display: grid;
+  justify-items: start;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.md {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--c-today);
+}
+
+.row[data-late='true'] .md {
+  color: var(--c-overdue);
+}
+
+.date small {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--c-mute);
+}
+
+.date .year {
+  margin: 0 0 2px;
+  font-weight: 700;
+}
+
+.rowMain {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.rowTitle {
+  font-size: 16px;
+  font-weight: 700;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.rowAreas {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+.rowMeta {
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.late {
+  color: var(--c-overdue);
+}
+
+.doneToday {
+  color: var(--c-done);
+}
+
+.focus .doneToday {
+  color: #b9f0cd;
+}
+
+/* ── 빈 일정 ── */
+.empty {
+  padding: var(--s5) var(--s4);
+  background: var(--c-label);
+  border: 2px dashed var(--c-dash);
+  border-radius: var(--r-panel);
+}
+
+.empty h2 {
+  margin: 0 0 var(--s2);
+  font-size: 18px;
+}
+
+.empty p {
+  margin: 0 0 var(--s3);
+  color: var(--c-mute);
+}
+
+/* 좁은 화면: 대표를 낮춰 월간 달력까지 가깝게. 보기와 상관없이 늘 같은 크기 */
+@media (max-width: 899px) {
+  .layout {
+    gap: var(--s3);
+  }
+
+  .focus {
+    --focus-pad: 16px;
+    gap: 3px;
+  }
+
+  .focusTitle {
+    margin: 0;
+    font-size: clamp(20px, 5.9vw, 30px);
+  }
+
+  .focus[data-long='true'] .focusTitle {
+    font-size: clamp(15px, 4.5vw, 30px);
+    /* 보통 제목의 한 줄 높이 */
+    line-height: calc(1.15 * clamp(20px, 5.9vw, 30px));
+  }
+
+  /* 날짜 · 고른 곳. 다 들어가지 않으면 고른 곳의 끝을 줄인다(전체는 상세에) */
+  .focusInfo {
+    display: flex;
+  }
+
+  .focusInfo[data-areas='true'] .focusMore,
+  .focusLabel {
+    display: none;
+  }
+
+  .focusInfo .focusMeta {
+    flex: none;
+    order: -1;
+  }
+
+  .focusInfo .focusAreas {
+    overflow: hidden;
+    font-size: 15px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .focusGo {
+    margin-top: var(--s1);
+  }
+}
+
+/*
+ * 넓은 화면: 왼쪽 할 일 | 오른쪽 달력과 목록. 열 너비는 보기와 상관없이 같다.
+ * 달력은 대표 줄(1)과 빈 줄(2)에 걸치고 왼쪽 나머지는 2–3줄에 걸쳐, 두 열이 서로 밀지 않는다.
+ */
+@media (min-width: 900px) {
+  .layout {
+    grid-template: auto auto 1fr / clamp(300px, 33.4%, 372px) minmax(0, 1fr);
+    gap: 0 var(--s6);
+  }
+
+  .layout > :global([aria-label='청소 달력']) {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .now {
+    grid-area: 2 / 1 / 4 / 2;
+    padding-top: var(--s5);
+  }
+
+  .listArea {
+    grid-area: 3 / 2;
+    padding-top: var(--s5);
+  }
+
+  .focusBox {
+    grid-area: 1 / 1;
+  }
+
+  .focus {
+    --focus-pad: 22px;
+    display: flex;
+    flex-direction: column;
+    /* 주간 달력과 같은 높이: 아래 두 열의 제목이 한 줄에 선다 */
+    min-height: 274px;
+  }
+
+  .focusTitle {
+    font-size: 34px;
+    text-wrap: balance;
+  }
+
+  .focus[data-long='true'] .focusTitle {
+    font-size: 26px;
+    line-height: 1.25;
+  }
+
+  .focusFoot {
+    margin-top: auto;
+  }
+
+  .listArea .row {
+    grid-template-columns: 80px minmax(0, 1fr) auto;
+  }
+
+  .listArea .md {
+    font-size: 26px;
+  }
+}

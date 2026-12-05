@@ -1,0 +1,76 @@
+/* 서비스 화면과 구분되는 검토 도구 영역 */
+.panel {
+  max-width: 1180px;
+  margin: var(--s6) auto var(--s5);
+  padding: var(--s4);
+  border: 2px dashed var(--c-dash);
+  border-radius: var(--r-panel);
+  background: var(--c-sub);
+  font-size: 14px;
+}
+
+.panel h2 {
+  margin: 0 0 var(--s1);
+  font-size: 14px;
+}
+
+.panel p {
+  margin: 0 0 var(--s3);
+  color: var(--c-mute);
+}
+
+.panel p b {
+  color: var(--c-ink);
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s2) var(--s3);
+}
+
+.form label {
+  display: grid;
+  /* 긴 선택지 문구가 폭을 밀어내지 않도록 */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s1);
+  flex: 1 1 240px;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.form select {
+  width: 100%;
+}
+
+.form select,
+.form button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: var(--s2) var(--s3);
+  border: var(--line-box);
+  border-radius: var(--r-row);
+  background: var(--c-label);
+  color: var(--c-ink);
+  font: 500 14px var(--f-body);
+}
+
+.form button {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 899px) {
+  .panel {
+    margin-inline: var(--s4);
+  }
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--c-ink);
+}

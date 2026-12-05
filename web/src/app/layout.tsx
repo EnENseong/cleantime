@@ -1,0 +1,47 @@
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import { Black_Han_Sans, IBM_Plex_Sans_KR } from 'next/font/google';
+import { AppHeader } from '@/components/AppHeader';
+import { DemoPanel } from '@/components/demo/DemoPanel';
+import { ScheduleProvider } from '@/state/ScheduleProvider';
+import { REVIEW_TOOLS_VISIBLE } from '@/lib/review-tools';
+import './globals.css';
+
+// 한글 글리프는 unicode-range로 필요할 때 받으므로 latin만 미리 불러온다
+const blackHanSans = Black_Han_Sans({
+  weight: '400',
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-black-han',
+});
+
+const plexSansKr = IBM_Plex_Sans_KR({
+  weight: ['400', '500', '700'],
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-plex-kr',
+});
+
+export const metadata: Metadata = {
+  title: { default: '청소때', template: '%s · 청소때' },
+  description: '잊기 쉬운 청소를 제때, 필요한 용품과 함께.',
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="ko" className={`${blackHanSans.variable} ${plexSansKr.variable}`}>
+      <body>
+        <ScheduleProvider>
+          <AppHeader />
+          {children}
+          {/* 검토 도구는 경로에 따라 내용이 달라 요청 시점 값(usePathname)을 쓴다. 운영 빌드에서는 숨김(12-B) */}
+          {REVIEW_TOOLS_VISIBLE && (
+            <Suspense fallback={null}>
+              <DemoPanel />
+            </Suspense>
+          )}
+        </ScheduleProvider>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,119 @@
+/* 11-2E-2 공통 반응: 이동하는 행 · 체크하며 고르는 행. 시간과 곡선은 globals.css 토큰.
+   배치(칸·여백)는 각 화면이 정하고 여기서는 반응만 정한다. 모든 반응은 자리를 차지하지 않아 주변이 밀리지 않는다 */
+
+/* ── 이동하는 행: 바탕이 밝아지고 화살표가 나아간다. 형광펜은 ‘골랐다’는 뜻이라 쓰지 않는다 ── */
+.row {
+  position: relative;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.row::before {
+  content: '';
+  position: absolute;
+  inset: 0 -8px;
+  z-index: -1;
+  border-radius: 8px;
+  background: var(--c-label);
+  opacity: 0;
+  transition: opacity var(--t-hover);
+}
+
+.arrow {
+  color: var(--c-mute);
+  font-weight: 700;
+  transition: transform var(--t-hover) var(--e-out);
+}
+
+@media (hover: hover) {
+  .row:hover::before {
+    opacity: 1;
+  }
+
+  .row:hover .arrow {
+    color: var(--c-ink);
+    transform: translateX(calc(4px * var(--m)));
+  }
+}
+
+.row:active::before {
+  background: var(--c-press);
+  opacity: 1;
+  transition: none;
+}
+
+/* ── 고르는 행: label.pick > input.box + .mark(핵심 이름이나 단계 번호만) ── */
+.pick {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* 누르는 영역 전체에 포커스를 보인다. 겉 상자가 잘라 내지 않게 안쪽으로 */
+.pick:has(.box:focus-visible) {
+  outline: 3px solid var(--c-focus);
+  outline-offset: -3px;
+}
+
+.box {
+  appearance: none;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: var(--line-box);
+  border-radius: 6px;
+  background: var(--c-label);
+  cursor: pointer;
+  transition:
+    transform var(--t-press),
+    background-color var(--t-unpick);
+}
+
+.box:focus-visible {
+  outline: none;
+}
+
+.box:checked {
+  background: var(--c-accent);
+}
+
+/* 상자 밖으로 조금 나가는 손 체크. 고를 때는 왼쪽부터 그리고, 풀 때는 더 빨리 걷는다 */
+.box::before {
+  content: '';
+  position: absolute;
+  inset: -9px -10px -3px -3px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 33 32'%3E%3Cpath d='M7 18.5c2.3 1.6 4.2 3.9 5.7 6.7C16.2 17.4 21.3 10.5 28.5 4.6' fill='none' stroke='%23141614' stroke-width='3.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0);
+  pointer-events: none;
+  transition: clip-path var(--t-unpick);
+}
+
+.box:checked::before {
+  clip-path: inset(0);
+  transition: clip-path var(--t-pick) var(--e-ink);
+}
+
+.pick:active .box {
+  transform: scale(calc(1 - 0.1 * var(--m)));
+}
+
+/* 형광펜: 글줄을 따라 칠해지도록 인라인 배경으로(이름이 두 줄이면 첫 줄 다음에 둘째 줄) */
+.mark {
+  margin: 0 -5px;
+  padding: 1px 5px;
+  background: linear-gradient(var(--c-accent), var(--c-accent)) 0 0 / 0 100% no-repeat;
+  transition: background-size var(--t-unpick);
+}
+
+@media (hover: hover) {
+  .pick:hover .mark {
+    background-size: 6px 100%;
+  }
+}
+
+.pick:has(.box:checked) .mark {
+  background-size: 100% 100%;
+  color: var(--c-ink);
+  transition: background-size var(--t-pick) var(--e-ink);
+}

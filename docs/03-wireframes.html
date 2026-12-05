@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>청소때 · 화면 시안</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ed;color:#24362f;font:16px/1.6 system-ui,sans-serif}header,main,footer{max-width:1020px;margin:auto;padding:20px 5%}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c4cabe;gap:10px}strong.brand{font-size:26px;letter-spacing:-2px}nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #a5b4a9;border-radius:8px;padding:9px 13px;background:white}button{cursor:pointer}button:hover{border-color:#27614b;background:#edf5ec}button.primary{background:#23553e;color:white}button:disabled{opacity:.48;cursor:default}input,textarea,select{max-width:100%}label.field{display:grid;gap:4px;margin:12px 0}textarea{min-height:84px}small,footer{color:#596a5c}h1{font-size:clamp(28px,5vw,42px);line-height:1.2;letter-spacing:-.055em;margin:12px 0 24px}h2{font-size:20px;margin:0 0 12px}h3{margin:4px 0}section,article{padding:20px;background:#fff;border:1px solid #d5dace;border-radius:14px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:12px}.grid article{margin:0;display:grid;align-content:space-between;gap:12px}.notice{background:#e0edcf;padding:12px;border-radius:8px}.tag{font:600 12px/1.4 system-ui;color:#48674e}footer{border-top:1px solid #c4cabe;margin-top:24px}a{color:inherit}fieldset{border:1px solid #d5dace;border-radius:8px;margin:12px 0;padding:12px}input[type=checkbox]{accent-color:#23553e}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #6897cb}@media(max-width:620px){header{align-items:flex-start;flex-direction:column}main{padding-top:12px}.row button{flex-grow:1}section,article{padding:16px}}
+</style>
+<header><strong class="brand">청소때</strong><nav id="nav" aria-label="주 메뉴"></nav></header>
+<main id="view"></main><footer><div class="row"><b>시안 둘러보기</b><select id="persona" aria-label="시연 역할"><option>사용자</option><option>제작자</option><option>운영자</option><option>비회원</option></select></div><small>예시 계정과 모의 포인트를 사용합니다. 새로고침하면 처음 상태로 돌아갑니다.</small></footer>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const btn=(t,a,primary=false,disabled=false)=>'<button type="button" onclick="'+a+'" '+(primary?'class="primary" ':'')+(disabled?'disabled':'')+'>'+esc(t)+'</button>';
+const opt=(a,v)=>a.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('');
+const field=(t,h)=>'<label class="field">'+t+h+'</label>';
+const money=n=>n.toLocaleString('ko-KR')+'P';
+const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+function plus(d,n){let x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+Number(n));return x.toISOString().slice(0,10)}
+const names=['통돌이 세탁조 관리','드럼 세탁조·고무패킹 관리','이불·베개 장기 관리','반려동물 가정 침구 관리','배수구 심층 세척','원룸 장기 청소 팩'];
+const cond=['통돌이','드럼','일반 침구','반려동물','공통','원룸 입문'],cycles=[60,30,90,30,30,0],prices=[0,1000,0,1500,0,2500];
+const themes=['자취 입문','미뤄둔 청소'];
+const packs=names.map((name,i)=>({name,cond:cond[i],cycle:cycles[i],price:prices[i],status:'승인',theme:themes[i%2],supply:['기기 설명서, 마른 수건','기기 설명서, 마른 수건','침구 세탁 라벨','침구 세탁 라벨','배수구 관리 안내','구성 루틴별 준비물'][i],guide:'적용 조건과 표시 사항 확인',steps:'대상과 준비물 확인\n대상별 안내에 따라 작업\n마무리 상태 점검',source:'예시 콘텐츠 · 공개 전 공식 안내 연결',reason:''}));
+let role='사용자',page='U01',id=0,balance=5000,schedules={},sales=[],filter='전체',theme='전체',editId=null,returnId=null,note='',bundle=[1,2],register=false;
+const titles={U01:'내 청소 일정',U02:'루틴 전시관',U03:'팩 상세',U04:'내 일정에 추가',U05:'내 청소 상세',A01:'로그인',A02:'내 계정',A03:'접근 권한 확인',C01:'내 루틴 팩',C02:'팩 작성·수정',C03:'전시 신청 내역',C04:'판매 내역',M01:'전시 신청 목록',M02:'전시 신청 검토'};
+function go(p,i){if(i!==undefined)id=i;page=p;note='';render();window.scrollTo(0,0)}
+function msg(t){note=t;render()}
+function selectRole(r){role=r;$('#persona').value=r;returnId=null;go(r==='운영자'?'M01':r==='제작자'?'C01':r==='비회원'?'U02':'U01')}
+$('#persona').onchange=e=>selectRole(e.target.value);
+const link=(t,p,i)=>btn(t,"go('"+p+"'"+(i===undefined?'':','+i)+")");
+const box=(t,b)=>'<section><h2>'+esc(t)+'</h2>'+b+'</section>';
+const list=a=>a.map(x=>'<p>'+esc(x)+'</p>').join('');
+function render(){if((page[0]==='C'&&role!=='제작자')||(page[0]==='M'&&role!=='운영자'))page='A03';
+$('#nav').innerHTML=(role==='비회원'?'':link('내 일정','U01'))+link('전시관','U02')+(role==='제작자'?link('제작 공간','C01'):role==='운영자'?link('운영 공간','M01'):'')+link(role==='비회원'?'로그인':'내 계정',role==='비회원'?'A01':'A02');
+let p=packs[id],content='';
+switch(page){
+case 'U01':{const items=Object.keys(schedules).map(Number).sort((a,b)=>schedules[a].due.localeCompare(schedules[b].due));
+content=items.length?['지난 청소','오늘 할 청소','다가오는 청소'].map((t,i)=>{let keys=items.filter(k=>Math.sign(schedules[k].due.localeCompare(day))===i-1);return box(t,keys.length?keys.map(k=>'<p>'+link(packs[k].name,'U05',k)+' '+schedules[k].due+'</p>').join(''):'해당 일정이 없어요.')}).join(''):box('첫 청소 일정을 만들어 보세요','<p>우리 집에 맞는 루틴을 고르면 준비물과 청소일이 함께 저장돼요.</p>'+link('첫 루틴 찾기','U02'));break}
+case 'U02':{let cards=packs.map((p,k)=>p.status==='승인'&&(filter==='전체'||p.cond===filter)&&(theme==='전체'||theme===p.theme)?'<article><span class="tag">'+esc(p.theme)+' · '+esc(p.cond)+'</span><h2>'+esc(p.name)+'</h2><div>'+esc(p.price?money(p.price):'무료')+' · '+(p.cycle?p.cycle+'일 주기':'루틴 3개')+'</div>'+link('팩 살펴보기','U03',k)+'</article>':'').join('');
+content='<div class="row">'+field('전시 테마','<select onchange="theme=this.value;render()">'+opt(['전체',...themes],theme)+'</select>')+field('집·기기 조건','<select onchange="filter=this.value;render()">'+opt(['전체',...cond],filter)+'</select>')+'</div><div class="grid">'+(cards||box('조건에 맞는 팩이 없어요',btn('필터 초기화',"filter=theme='전체';render()")))+'</div>';break}
+case 'U03':content=box(p.name,list([p.theme+' · '+p.cond,p.price?money(p.price):'무료',p.cycle?p.cycle+'일 주기':'세탁조 + 침구 + 배수구']))+box('준비물과 선택 기준',list([p.supply,p.guide]))+box('진행 방법',list([(p.price&&!sales.some(x=>x.packId===id))?'적용 조건 확인 → 작업 → 마무리':p.steps,p.source]))+btn('일정과 가격 확인','startApply()',true);break;
+case 'U04':content=applyView();break;
+case 'U05':{const s=schedules[id];if(!s){content=link('내 일정으로','U01');break}
+content=box(p.name,list(['다음 예정일 '+s.due,'반복 간격 '+s.cycle+'일']))+box('준비물과 방법',list([p.supply,p.guide,p.source])+p.steps.split('\n').map((v,i)=>field(esc(v),'<input aria-label="'+esc(v)+' 완료 여부" type="checkbox" '+(s.check[i]?'checked':'')+' onchange="schedules[id].check['+i+']=this.checked">')).join(''))+btn('오늘 청소 완료','completeTask()',true,s.logs.includes(day))+box('완료 기록',list(s.logs.length?s.logs:['첫 완료를 기다리고 있어요.']));break}
+case 'A01':content='<form onsubmit="event.preventDefault();login()">'+box(register?'계정 만들기':'계정으로 계속하기',field('이메일','<input required type="email" placeholder="name@example.com">')+field('비밀번호','<input required type="password" minlength="6">')+'<button class="primary">'+(register?'가입하고 계속':'로그인')+'</button> '+btn(register?'로그인으로':'회원가입',"register=!register;render()"))+'</form>';break;
+case 'A02':content=box('계정 정보',list([role,'모의 잔액 '+money(balance)])+btn('로그아웃',"selectRole('비회원')"));break;
+case 'A03':content=box('접근 권한이 필요해요',link('전시관으로','U02'));break;
+case 'C01':content=btn('새 팩 작성','editPack(null)',true)+link('판매 내역','C04')+packs.map((v,k)=>box(v.name,list([v.status])+link('신청 내역','C03',k))).join('');break;
+case 'C02':content=editor();break;
+case 'C03':content=box(p.name,list([p.status,p.reason,p.cond,p.supply,p.guide,p.steps,p.source]))+(['초안','반려'].includes(p.status)?btn('수정하기','editPack(id)',true):'')+link('내 팩 목록','C01');break;
+case 'C04':content=box('판매 요약',list(['구매 '+sales.length+'건','총 판매 '+money(sales.reduce((a,x)=>a+x.price,0)),'수수료 '+money(sales.reduce((a,x)=>a+x.price*.2,0)),'제작자 수익 '+money(sales.reduce((a,x)=>a+x.price*.8,0))]))+box('거래 내역',list(sales.length?sales.map(x=>x.name+' · '+money(x.price)+' / 수익 '+money(x.price*.8)):['아직 판매 내역이 없어요.']));break;
+case 'M01':{let q=packs.map((v,k)=>v.status==='심사 중'?box(v.name,list([v.cond,money(v.price)])+link('신청 열기','M02',k)):'').join('');content=q||box('검토 대기 0건','제작자가 전시를 신청하면 이곳에 표시돼요.');break}
+case 'M02':content=box(p.name,list([p.cond,p.supply,p.guide,p.steps,p.source,money(p.price)]))+box('심사 기록',['기기 손상·안전 위험 확인','안내 출처 확인','설명 충실도 확인','테마 적합성 확인'].map(x=>'<label><input type="checkbox" class="review"> '+x+'</label><br>').join('')+field('전시 테마','<select id="reviewTheme">'+opt(['선택',...themes])+'</select>')+field('반려 사유','<textarea id="reason"></textarea>')+btn('승인하고 전시','review(true)',true)+btn('사유와 함께 반려','review(false)'));break;
+}
+$('#view').innerHTML='<small>'+page+' · 화면 시안</small><h1>'+(page==='A01'&&register?'회원가입':titles[page])+'</h1><div role="status" id="message" '+(note?'class="notice"':'')+'>'+esc(note)+'</div>'+content}
+function startApply(){if(role==='비회원'){returnId=id;go('A01')}else{bundle=[1,2];go('U04')}}
+function login(){role='사용자';$('#persona').value=role;register=false;const target=returnId;returnId=null;go(target===null?'U01':'U04',target??0)}
+function cost(){return sales.some(x=>x.packId===id)?0:packs[id].price}
+function parts(){return id===5?[...bundle,4]:[id]}
+function applyView(){const p=packs[id],keys=parts(),fresh=keys.filter(k=>!schedules[k]);return '<form id="apply" onsubmit="event.preventDefault();purchase()">'+box(p.name,(id===5?field('세탁기','<select onchange="bundle[0]=Number(this.value);render()">'+optionsById([0,1],bundle[0])+'</select>')+field('침구','<select onchange="bundle[1]=Number(this.value);render()">'+optionsById([2,3],bundle[1])+'</select>'):'')+keys.map(k=>schedules[k]?'<p>'+esc(packs[k].name)+' · 기존 일정 유지</p>':'<fieldset><legend>'+esc(packs[k].name)+'</legend>'+field('반복 간격(일)','<input id="cycle'+k+'" type="number" min="1" max="3650" required value="'+packs[k].cycle+'" oninput="calc('+k+')">')+field('마지막 청소일을 알면 입력','<input type="date" max="'+day+'" id="last'+k+'" oninput="calc('+k+')">')+field('첫 예정일','<input required type="date" id="due'+k+'" value="'+day+'">')+btn('이번 주말','weekend('+k+')')+'</fieldset>').join(''))+box('추가 내용 확인',list(['새 일정 '+fresh.length+'개 · 이미 관리 중 '+(keys.length-fresh.length)+'개','차감 '+money(cost())+' · 보유 '+money(balance),balance<cost()?'모의 포인트가 부족해요.':'']) )+(fresh.length?'<button class="primary" '+(balance<cost()?'disabled':'')+'>'+esc(cost()?money(cost())+'로 구매하고 일정 추가':'무료로 일정 추가')+'</button>':link('내 일정 보기','U01'))+link('취소하고 팩 상세로','U03',id)+'</form>'}
+function optionsById(keys,value){return keys.map(k=>'<option value="'+k+'" '+(k===value?'selected':'')+'>'+esc(cond[k])+'</option>').join('')}
+function calc(k){let d=$('#last'+k),n=$('#cycle'+k);if(d.value&&d.validity.valid&&n.validity.valid)$('#due'+k).value=plus(d.value,n.value)}
+function weekend(k){const w=new Date(day+'T12:00:00Z').getUTCDay();$('#due'+k).value=plus(day,w===0?0:6-w)}
+function purchase(){let p=packs[id],keys=parts().filter(k=>!schedules[k]);if(!keys.length||balance<cost())return;
+for(const k of keys)schedules[k]={due:$('#due'+k).value,cycle:Number($('#cycle'+k).value),logs:[],check:[]};
+let paid=cost();balance-=paid;if(paid)sales.push({packId:id,name:p.name,price:paid});go('U01');msg('일정 '+keys.length+'개를 추가했어요.')}
+function completeTask(){let s=schedules[id];if(s.logs.includes(day))return;s.logs.unshift(day);s.due=plus(day,s.cycle);s.check=[];msg('완료했어요. 다음 예정일은 '+s.due+'이에요.')}
+function editPack(k){editId=k;go('C02')}
+function editor(){let p=packs[editId]||{};const input=(key,title,type='text',extra='')=>field(title,'<input name="'+key+'" type="'+type+'" '+extra+' value="'+esc(p[key]??'')+'">');return '<form id="editor" onsubmit="event.preventDefault();savePack(event.submitter.value)">'+box('팩 기본 정보',input('name','팩 이름','text','required')+input('intro','한 줄 소개')+field('대표 이미지 (시안에서는 선택만 가능)', '<input type="file" accept="image/*">')+field('적용 조건','<select name="cond">'+opt(cond.slice(0,5),p.cond)+'</select>')+input('price','가격(P) · 무료는 0','number','min="0" step="5" required')+input('cycle','기본 주기(일)','number','min="1" max="3650" required'))+box('청소 안내',input('supply','준비물')+input('guide','용품 선택 기준')+field('단계별 방법 · 한 줄에 한 단계','<textarea name="steps">'+esc(p.steps)+'</textarea>')+input('source','안내 출처'))+'<button value="초안" formnovalidate>임시 저장</button> <button class="primary" value="심사 중">전시 신청</button></form>'}
+function inline(t){let e=$('#message');e.className='notice';e.textContent=t;e.scrollIntoView({block:'center'})}
+function savePack(status){let p=Object.fromEntries(new FormData($('#editor')));if(!p.name.trim()||(status==='심사 중'&&Object.values(p).some(x=>!x.trim())))return inline('팩 이름을 적고, 전시 신청 전 모든 안내 항목을 채워 주세요.');
+Object.assign(p,{cycle:Number(p.cycle),price:Number(p.price),status,reason:'',theme:''});let k=editId??packs.length;packs[k]=p;go('C03',k)}
+function review(ok){let p=packs[id];if(p.status!=='심사 중')return go('M01');let reason=$('#reason').value.trim(),theme=$('#reviewTheme').value;if(ok&&(theme==='선택'||document.querySelectorAll('.review:checked').length!==4))return inline('네 가지 검토 기준과 전시 테마를 확인해 주세요.');if(!ok&&!reason)return inline('수정할 부분을 반려 사유에 적어 주세요.');Object.assign(p,{status:ok?'승인':'반려',theme,reason:ok?'':reason});go('M01');msg(ok?'선택한 테마에 공개했어요.':'반려 사유를 전달했어요.')}
+render();
+</script></html>

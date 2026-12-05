@@ -1,0 +1,180 @@
+/* A01 로그인·가입 */
+.wrap {
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--c-label);
+  border: var(--line-strong);
+  border-radius: var(--r-label);
+  box-shadow: var(--shadow-label);
+  overflow: hidden;
+}
+
+.band {
+  margin: 0;
+  padding: 6px 14px;
+  background: var(--c-today);
+  color: var(--c-on-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.body {
+  padding: var(--s4) var(--s4) var(--s5);
+}
+
+.body h1 {
+  margin: 0 0 var(--s2);
+}
+
+.reason {
+  margin: 0 0 var(--s4);
+  padding: 10px var(--s3);
+  background: var(--c-sub);
+  border-left: 6px solid var(--c-today);
+  border-radius: 6px;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+.reason span {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-mute);
+}
+
+.info {
+  margin: 0 0 var(--s4);
+  padding: 10px var(--s3);
+  border: 2px solid var(--c-overdue);
+  border-radius: var(--r-row);
+  color: var(--c-overdue);
+  font-weight: 700;
+}
+
+.form {
+  display: grid;
+  gap: var(--s4);
+}
+
+.field {
+  display: grid;
+  gap: var(--s1);
+}
+
+.field label {
+  font-weight: 700;
+}
+
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px var(--s3);
+  border: var(--line-box);
+  border-radius: var(--r-row);
+  background: var(--c-label);
+  color: var(--c-ink);
+  font: 400 16px var(--f-body);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--c-overdue);
+  border-width: 3px;
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.error {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-overdue);
+}
+
+.formError {
+  margin: 0;
+  padding: 10px var(--s3);
+  border: 2px solid var(--c-overdue);
+  border-radius: var(--r-row);
+  color: var(--c-overdue);
+  font-weight: 700;
+}
+
+.submit {
+  width: 100%;
+}
+
+.switch {
+  margin: var(--s4) 0 0;
+  padding-top: var(--s3);
+  border-top: 1px solid var(--c-hair);
+  color: var(--c-mute);
+}
+
+.switch a {
+  margin-left: var(--s1);
+  color: var(--c-ink);
+  font-weight: 700;
+}
+
+.confirm h2 {
+  margin: 0 0 var(--s2);
+  font: 400 24px/1.25 var(--f-display);
+}
+
+.confirm p {
+  margin: 0 0 var(--s3);
+  word-break: keep-all;
+}
+
+/* Google로 계속하기 (보조 버튼: 흰 바탕, 이메일 폼의 노란 주 버튼과 구분) */
+.google {
+  margin: 0;
+}
+
+.googleButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  width: 100%;
+  min-height: 48px;
+  padding: 10px var(--s4);
+  background: var(--c-label);
+  border: var(--line-box);
+  border-radius: var(--r-pill);
+  color: var(--c-ink);
+  font: 700 15px var(--f-body);
+  cursor: pointer;
+}
+
+.googleButton:hover {
+  background: var(--c-sub);
+}
+
+.googleButton:disabled {
+  color: var(--c-mute);
+  cursor: progress;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: var(--s4) 0;
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--c-hair);
+}

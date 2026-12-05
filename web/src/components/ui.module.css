@@ -1,0 +1,212 @@
+/* 화면 공통: 본문 폭, 제목, 구역 제목, 버튼, 완료 피드백 */
+.main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--s5) var(--s4) var(--s6);
+}
+
+.date {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.h1 {
+  margin: 2px 0 var(--s4);
+  font: 400 28px/1.2 var(--f-display);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.sectionTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s2);
+  margin: 0 0 var(--s2);
+  padding-top: var(--s2);
+  border-top: var(--line-strong);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.sectionTitle span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 10px 20px;
+  background: var(--c-accent);
+  border: var(--line-box);
+  border-radius: var(--r-pill);
+  color: var(--c-ink);
+  font: 700 15px var(--f-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* 누르는 순간은 기다리지 않는다(:active에서 전환 시간 0), 뗄 때만 부드럽게 돌아온다 */
+.button {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-hover),
+    box-shadow var(--t-hover);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--c-accent-up);
+  }
+}
+
+/* 일반 버튼(이동·열기): 제자리에서 윗변이 어두워진다 */
+.button:active {
+  background: var(--c-accent-down);
+  box-shadow: inset 0 3px 0 rgba(20, 22, 20, 0.28);
+  transition: none;
+}
+
+/* 기록이 바뀌는 버튼(저장·완료·구매 확정): 두께가 있고 바닥까지 눌린다. 어두운 막대는 --key-edge로 옆면 색을 바꾼다 */
+.key {
+  position: relative;
+  box-shadow: 0 4px 0 var(--key-edge, var(--c-ink));
+  transition:
+    background-color var(--t-hover),
+    transform var(--t-press) var(--e-out),
+    box-shadow var(--t-press) var(--e-out);
+}
+
+.key:active {
+  box-shadow: 0 calc(4px - 4px * var(--m)) 0 var(--key-edge, var(--c-ink));
+  transform: translateY(calc(4px * var(--m)));
+  transition:
+    transform var(--t-press) var(--e-out),
+    box-shadow var(--t-press) var(--e-out);
+}
+
+/* 포커스 테두리가 옆면 두께와 겹치지 않게 */
+.key:focus-visible {
+  outline-offset: 6px;
+}
+
+/* 내려간 만큼 위쪽 누르는 자리를 메운다(윗변을 눌러도 클릭이 사라지지 않게) */
+.key:active::before {
+  content: '';
+  position: absolute;
+  inset: -6px -2px -2px;
+}
+
+/* 못 누름: 불투명한 바탕이라 흰 막대·어두운 막대 어디서나 글자가 읽힌다 */
+.button:disabled,
+.key:disabled {
+  background: var(--c-sub);
+  border: 2px dashed var(--c-dash);
+  box-shadow: none;
+  color: var(--c-mute);
+  cursor: default;
+  transform: none;
+}
+
+/* 처리 중: 실선 테두리와 진한 글자, 아래에 움직이는 줄 */
+.button[aria-busy='true']:disabled,
+.key[aria-busy='true']:disabled {
+  position: relative;
+  overflow: hidden;
+  border: var(--line-box);
+  color: var(--c-ink);
+  cursor: progress;
+}
+
+.button[aria-busy='true']::after,
+.key[aria-busy='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 38%;
+  height: 5px;
+  background: var(--c-today);
+  animation: wipe 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes wipe {
+  to {
+    transform: translateX(164%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button[aria-busy='true']::after,
+  .key[aria-busy='true']::after {
+    width: 100%;
+    animation: none;
+  }
+}
+
+.notice {
+  margin: 0 0 var(--s5);
+  padding: var(--s3) 14px;
+  background: var(--c-done-bg);
+  border: 2px solid var(--c-done);
+  border-radius: var(--r-row);
+  color: var(--c-done);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.noticeLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: var(--s2);
+  color: var(--c-done);
+  font-weight: 700;
+}
+
+.notice:focus {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 3px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: var(--s2);
+  color: var(--c-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.dashedBox {
+  margin: 0;
+  padding: var(--s3) 14px;
+  background: var(--c-label);
+  border: 2px dashed var(--c-dash);
+  border-radius: var(--r-row);
+  color: var(--c-mute);
+}
+
+@media (min-width: 900px) {
+  .main {
+    padding: 28px var(--s6) 48px;
+  }
+
+  .h1 {
+    font-size: 34px;
+  }
+}

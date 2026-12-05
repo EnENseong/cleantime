@@ -1,0 +1,500 @@
+/* 8회차 제작 공간 C01·C02·C03 (토큰은 globals.css, 라벨·패널 문법은 U04·U05와 같다) */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.head h1 {
+  margin: 0;
+}
+
+.lead {
+  margin: var(--s2) 0 var(--s5);
+  color: var(--c-mute);
+  word-break: keep-all;
+}
+
+/* C01 목록 */
+.list {
+  display: grid;
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s1) var(--s3);
+  align-items: center;
+  padding: var(--s3) var(--s4);
+  background: var(--c-label);
+  border: var(--line-box);
+  border-radius: var(--r-row);
+  color: var(--c-ink);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--c-sub);
+  }
+}
+
+.row:active {
+  background: var(--c-press);
+}
+
+.rowTitle {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.rowMeta {
+  grid-column: 1;
+  font-size: 13px;
+  color: var(--c-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--c-sub);
+  border: 1px solid var(--c-hair);
+}
+
+.badge[data-status='in_review'] {
+  background: var(--c-today);
+  border-color: var(--c-today);
+  color: var(--c-on-dark);
+}
+
+/* C02 폼 */
+.form {
+  display: grid;
+  gap: var(--s5);
+  max-width: 760px;
+}
+
+.section {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s4);
+  background: var(--c-label);
+  border: var(--line-box);
+  border-radius: var(--r-panel);
+}
+
+.section > h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.field {
+  display: grid;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.field > label,
+.label {
+  font-weight: 700;
+}
+
+.optional {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px var(--s3);
+  border: var(--line-box);
+  border-radius: var(--r-row);
+  background: var(--c-label);
+  color: var(--c-ink);
+  font: 400 16px/1.5 var(--f-body);
+}
+
+textarea.input {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.input[aria-invalid='true'],
+.rows[data-invalid='true'] {
+  border-color: var(--c-overdue);
+  border-width: 3px;
+}
+
+.short {
+  max-width: 180px;
+}
+
+.grid2 {
+  display: grid;
+  gap: var(--s4);
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--c-mute);
+  word-break: keep-all;
+}
+
+.error {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-overdue);
+}
+
+.formError {
+  margin: 0;
+  padding: 10px var(--s3);
+  border: 2px solid var(--c-overdue);
+  border-radius: var(--r-row);
+  color: var(--c-overdue);
+  font-weight: 700;
+}
+
+/* 준비물·단계 줄 */
+.rows {
+  display: grid;
+  gap: var(--s3);
+  margin: 0;
+  padding: var(--s3);
+  list-style: none;
+  border: 1px solid var(--c-hair);
+  border-radius: var(--r-row);
+}
+
+.rowItem {
+  display: grid;
+  gap: var(--s2);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--c-hair);
+}
+
+.rowItem:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.rowHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.rowTools {
+  display: flex;
+  gap: var(--s1);
+}
+
+.tool {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 4px 10px;
+  border: var(--line-box);
+  border-radius: var(--r-row);
+  background: var(--c-label);
+  color: var(--c-ink);
+  font: 700 14px var(--f-body);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .tool:hover {
+    background: var(--c-sub);
+  }
+}
+
+.tool:active {
+  background: var(--c-press);
+}
+
+.tool:disabled {
+  border: 2px dashed var(--c-dash);
+  background: var(--c-sub);
+  color: var(--c-mute);
+  cursor: default;
+}
+
+.add {
+  justify-self: start;
+}
+
+/* 대표 이미지 */
+.image {
+  display: grid;
+  gap: var(--s2);
+}
+
+.preview {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: var(--line-box);
+  border-radius: var(--r-row);
+  background: var(--c-sub);
+}
+
+.imageTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+/* 하단 저장 바 (모바일 고정, 데스크톱도 화면 아래에 붙여 길게 써도 버튼이 보이게) */
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  padding: var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom, 0px));
+  background: var(--c-label);
+  border: var(--line-strong);
+  border-radius: var(--r-label);
+  box-shadow: 0 -6px 16px rgba(20, 22, 20, 0.12);
+}
+
+.barStatus {
+  flex: 1 1 200px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.secondary {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--r-pill);
+}
+
+/* C03 신청 내역 */
+.card {
+  background: var(--c-label);
+  border: var(--line-strong);
+  border-radius: var(--r-label);
+  box-shadow: var(--shadow-label);
+  overflow: hidden;
+}
+
+.band {
+  margin: 0;
+  padding: 6px 14px;
+  background: var(--c-sub);
+  border-bottom: 1px solid var(--c-hair);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.band[data-status='in_review'] {
+  background: var(--c-today);
+  color: var(--c-on-dark);
+  border-bottom: 0;
+}
+
+.cardBody {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4);
+}
+
+.cardBody h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s2) var(--s4);
+  margin: 0;
+}
+
+.facts dt {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-mute);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.content {
+  display: grid;
+  gap: var(--s4);
+  margin-top: var(--s5);
+}
+
+.content section {
+  padding: var(--s4);
+  background: var(--c-label);
+  border: var(--line-box);
+  border-radius: var(--r-panel);
+}
+
+.content h2 {
+  margin: 0 0 var(--s2);
+  font-size: 16px;
+}
+
+.content ul,
+.content ol {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: var(--s2);
+}
+
+.content p {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--c-mute);
+  font-size: 13px;
+}
+
+.next {
+  margin-top: var(--s5);
+  padding: var(--s3) var(--s4);
+  border: 2px dashed var(--c-dash);
+  border-radius: var(--r-panel);
+  background: var(--c-sub);
+  font-size: 14px;
+  word-break: keep-all;
+}
+
+.next p {
+  margin: 0;
+}
+
+@media (min-width: 720px) {
+  .grid2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* 9회차: 반려·승인 상태 */
+.badge[data-status='rejected'],
+.band[data-status='rejected'] {
+  background: var(--c-overdue);
+  border-color: var(--c-overdue);
+  color: var(--c-on-dark);
+}
+
+.badge[data-status='approved'],
+.band[data-status='approved'] {
+  background: var(--c-done);
+  border-color: var(--c-done);
+  color: var(--c-on-dark);
+}
+
+.reason {
+  margin: 0;
+  padding: var(--s3);
+  border-left: 6px solid var(--c-overdue);
+  background: var(--c-sub);
+  border-radius: 6px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* 10회차 C04 판매 내역 */
+.totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+  margin: 0;
+  padding: var(--s4);
+}
+
+.totals dt {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-mute);
+}
+
+.totals dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 720px) {
+  .totals {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.sale {
+  display: grid;
+  gap: var(--s1);
+  padding: var(--s3) var(--s4);
+  background: var(--c-label);
+  border: var(--line-box);
+  border-radius: var(--r-row);
+}
+
+.saleAmounts {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* C02·M02 유료 미리보기 안내 */
+.previewBox {
+  display: grid;
+  gap: var(--s1);
+  padding: var(--s3) var(--s4);
+  border: 1.5px dashed var(--c-ink);
+  border-radius: var(--r-row);
+  background: var(--c-sub);
+}
+
+.previewBox p {
+  margin: 0;
+}
+
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}

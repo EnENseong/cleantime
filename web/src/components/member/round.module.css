@@ -1,0 +1,165 @@
+/* 7회차 회원 U05: 부위별 단계 묶음 · 저장 실패 안내 (나머지는 schedule/detail.module.css 재사용) */
+.group {
+  margin: 0;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--c-hair);
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+/* 진행 줄(11-2E-3B): 휴대폰은 버튼 위 한 줄, 넓은 화면은 문구와 버튼 사이.
+   줄의 오른쪽 끝에 먼지 자리를 남겨, 다 체크하면 줄은 꽉 차고 먼지는 그 옆에 선다 */
+.lane {
+  --dust: 28px;
+  position: relative;
+  order: -1;
+  flex: 1 0 100%;
+  height: 25px;
+  overflow: clip;
+}
+
+/* 아직 안 쓴 길: 먼지 부스러기가 남아 있다 */
+.lane::before,
+.laneFill {
+  position: absolute;
+  inset: 0 var(--dust) 0 0;
+}
+
+.lane::before {
+  content: '';
+  background:
+    linear-gradient(#777d77, #777d77) 0 100% / 100% 2px no-repeat,
+    radial-gradient(circle, #a08f78 1.4px, transparent 1.9px) 4px 16px / 17px 7px repeat-x,
+    radial-gradient(circle, #85775f 1px, transparent 1.5px) 0 12px / 23px 7px repeat-x;
+}
+
+/* 체크한 만큼: 부스러기가 사라지고 형광펜이 그어진다 */
+.laneFill {
+  background: linear-gradient(var(--c-accent), var(--c-accent)) 0 100% / 100% 6px no-repeat var(--c-ink);
+  transform: scaleX(var(--r));
+  transform-origin: 0 0;
+  transition: transform var(--t-lane) var(--e-out);
+}
+
+.laneDust {
+  position: absolute;
+  inset: 0 var(--dust) 0 0;
+  transform: translateX(calc(var(--r) * 100%));
+  transition: transform var(--t-dust) var(--e-out);
+}
+
+.laneDust::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--dust);
+  height: 25px;
+  background: url('../../assets/dust.webp') 50% 100% / contain no-repeat;
+}
+
+/* 문구와 버튼이 한 줄에 못 서는 폭: 버튼 옆 남는 자리에 두어 막대 높이를 늘리지 않는다 */
+@media (max-width: 355px) {
+  .dockText {
+    min-width: 100%;
+  }
+
+  .lane {
+    order: 0;
+    flex: 1 1 100px;
+  }
+}
+
+@media (min-width: 900px) {
+  .lane {
+    order: 0;
+    flex: 3 1 240px;
+  }
+}
+
+.dockMessage:empty {
+  display: none;
+}
+
+/* 저장 안내: 그 단계와 한 묶음으로 보이게 사이 줄을 없애고 글의 시작 위치에 맞춘다 */
+.item:has(.stepNotice) > label {
+  border-bottom: 0;
+}
+
+.stepNotice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s3);
+  padding: 0 14px 10px 50px;
+  border-bottom: 1px solid var(--c-hair);
+  font-size: 14px;
+  color: var(--c-mute);
+  word-break: keep-all;
+}
+
+.stepNotice[data-problem='true'] {
+  font-weight: 700;
+  color: var(--c-overdue);
+}
+
+.stepNotice p {
+  margin: 0;
+}
+
+.stepNotice button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--c-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.stepNotice button:focus-visible {
+  outline: 3px solid var(--c-focus);
+}
+
+.dockMessage {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-on-dark);
+}
+
+/* 첫 예정일 · 고른 곳 한 줄 */
+.sub {
+  margin: var(--s1) 0 0;
+  font-size: 13px;
+  color: var(--c-mute);
+  word-break: keep-all;
+}
+
+/* 11-2G 날짜 옆의 변경 버튼(날짜 변경 · 다음 청소일 변경) */
+.moveText {
+  display: block;
+  min-height: 44px;
+  margin: -6px 0 -8px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: 700 14px var(--f-body);
+  color: var(--c-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.plan {
+  display: block;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--c-mute);
+}

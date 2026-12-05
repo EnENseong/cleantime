@@ -1,0 +1,303 @@
+/* 11-2G 날짜 변경: ⋯ 버튼, 날짜 고르기(바텀시트·팝오버), 결과 안내 */
+
+/* ── 날짜 고르기: 좁은 화면은 바텀시트 ── */
+.panel {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--c-label);
+  border: solid var(--c-ink);
+  border-width: 2.5px 0 0;
+  border-radius: 18px 18px 0 0;
+  color: var(--c-ink);
+}
+
+.panel::backdrop {
+  background: rgba(20, 22, 20, 0.45);
+}
+
+.panel[open] {
+  animation: rise var(--t-lane) var(--e-out);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(calc(40px * var(--m)));
+    opacity: 0;
+  }
+}
+
+.body {
+  padding: var(--s2) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom, 0px));
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.close {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: 700 14px var(--f-body);
+  color: var(--c-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.now,
+.fine {
+  margin: 0;
+  font-size: 14px;
+  color: var(--c-mute);
+  word-break: keep-all;
+}
+
+.quick {
+  margin: var(--s2) 0 var(--s3);
+  padding: 0;
+  list-style: none;
+  border-top: var(--line-box);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 2px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--c-hair);
+  font: 700 16px var(--f-body);
+  color: var(--c-ink);
+  cursor: pointer;
+}
+
+/* 행 바탕은 흰 종이 위라 회색으로 */
+.panel .option::before {
+  background: var(--c-sub);
+}
+
+.optionDate {
+  color: var(--c-today);
+  font-variant-numeric: tabular-nums;
+}
+
+.option[aria-disabled='true'] {
+  color: var(--c-mute);
+  font-weight: 500;
+  cursor: default;
+}
+
+.option[aria-disabled='true']::before {
+  display: none;
+}
+
+.option[aria-disabled='true'] .optionDate {
+  color: inherit;
+  font-size: 14px;
+}
+
+.customLabel {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.custom {
+  display: flex;
+  gap: var(--s2);
+  margin: var(--s1) 0 var(--s3);
+}
+
+.custom input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 10px;
+  background: var(--c-label);
+  border: var(--line-box);
+  border-radius: var(--r-row);
+  color: var(--c-ink);
+  font: 400 16px var(--f-body);
+}
+
+.custom input[aria-invalid='true'] {
+  border-color: var(--c-overdue);
+}
+
+.custom button {
+  flex: none;
+  padding-inline: 16px;
+}
+
+.problem {
+  margin: 0 0 var(--s2);
+  color: var(--c-overdue);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.problem:empty {
+  display: none;
+}
+
+/* 전역 아래 여백은 고정 막대용이다. 여기서는 입력칸을 누를 때 페이지를 밀어 올린다 */
+:global(html):has(.panel[open]) {
+  scroll-padding-bottom: 0;
+}
+
+@media (max-width: 899px) {
+  :global(html):has(.panel[open]) {
+    overflow: hidden;
+  }
+}
+
+/* ── 넓은 화면: 누른 버튼 옆 팝오버. 화면을 어둡게 하지 않아 달력을 보며 고른다 ── */
+@media (min-width: 900px) {
+  .panel {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 340px;
+    max-height: calc(100dvh - 12px);
+    border: var(--line-strong);
+    border-radius: var(--r-label);
+    box-shadow: var(--shadow-label);
+  }
+
+  .panel::backdrop {
+    background: none;
+  }
+
+  .panel[open] {
+    animation-duration: var(--t-hover);
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(calc(-6px * var(--m)));
+      opacity: 0;
+    }
+  }
+}
+
+/* ── 결과 안내: 누른 뒤에만 나오고 10초 뒤 사라진다 ── */
+.toast {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  width: max-content;
+  max-width: calc(100% - 16px);
+  min-height: 56px;
+  padding: var(--s1) var(--s1) var(--s1) var(--s4);
+  background: var(--c-ink);
+  border-radius: var(--r-panel);
+  color: var(--c-on-dark);
+  transform: translateX(-50%);
+  animation: appear var(--t-pick) var(--e-out);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(10px * var(--m)));
+  }
+}
+
+.toast p {
+  flex: 1;
+  min-width: 0;
+  margin: 0 var(--s2) 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: keep-all;
+  text-wrap: balance;
+  font-variant-numeric: tabular-nums;
+}
+
+.toast small {
+  display: block;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--c-dock-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.toast button {
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.toast p button {
+  position: relative;
+  padding: 0;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* 글자는 한 줄이지만 누르는 자리는 안내 높이만큼 */
+.toast p button::after {
+  content: '';
+  position: absolute;
+  inset: -22px 0 -10px;
+}
+
+.toast .act {
+  flex: none;
+  min-height: 44px;
+  padding: 0 var(--s2);
+  font-weight: 700;
+  color: var(--c-accent);
+}
+
+.toast .dismiss {
+  flex: none;
+  width: 40px;
+  min-height: 44px;
+}
+
+/* ── 옮긴 청소: 있던 자리에서 새 날짜로 날아가는 쪽지(move-motion.ts) ── */
+.slip {
+  position: fixed;
+  z-index: 15;
+  top: 0;
+  left: 0;
+  max-width: 200px;
+  padding: 6px 12px;
+  overflow: hidden;
+  background: var(--c-today);
+  border-radius: 8px;
+  color: var(--c-on-dark);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}

@@ -1,0 +1,42 @@
+.card {
+  max-width: 560px;
+  background: var(--c-label);
+  border: var(--line-box);
+  border-radius: var(--r-panel);
+  overflow: hidden;
+}
+
+.facts {
+  margin: 0;
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border-bottom: 1px solid var(--c-hair);
+}
+
+.facts dt {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-mute);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0;
+  padding: var(--s3) var(--s4);
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.actions {
+  margin-top: var(--s5);
+}

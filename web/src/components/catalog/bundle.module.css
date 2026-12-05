@@ -1,0 +1,211 @@
+/* 11회차 묶음 팩: 기기 선택 · 구성 루틴 · 통합 장보기 · 주말 작업 순서 */
+
+.deviceSet {
+  margin: 0;
+  padding: var(--s3) 14px var(--s4);
+  border: 0;
+  min-width: 0;
+}
+
+.deviceSet > legend {
+  padding: 0;
+  margin-bottom: var(--s2);
+  font-weight: 700;
+}
+
+.deviceChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.deviceChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 48px;
+  padding: 8px 16px;
+  border: var(--line-box);
+  border-radius: var(--r-pill);
+  background: var(--c-label);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.deviceChip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .deviceChip:hover {
+    background: var(--c-sub);
+  }
+}
+
+.deviceChip:active {
+  background: var(--c-accent-up);
+}
+
+.deviceChip[data-checked='true'] {
+  background: var(--c-ink);
+  color: var(--c-on-dark);
+}
+
+.deviceChip:has(input:focus-visible) {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.deviceHint {
+  margin: var(--s2) 0 0;
+  font-size: 13px;
+  color: var(--c-mute);
+  word-break: keep-all;
+}
+
+.routines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--c-hair);
+}
+
+.routine {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--c-hair);
+  word-break: keep-all;
+}
+
+.routine:last-child {
+  border-bottom: 0;
+}
+
+.routine[data-device='true'] {
+  border-left: 6px solid var(--c-today);
+}
+
+.routineTitle {
+  font-weight: 700;
+}
+
+.routineMeta {
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.routineLink {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--c-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--s3) 14px;
+  color: var(--c-mute);
+}
+
+/* 통합 장보기 */
+.shopping {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shopping li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--c-hair);
+  word-break: keep-all;
+}
+
+.shopping li:last-child {
+  border-bottom: 0;
+}
+
+.usedBy {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-today);
+}
+
+.shopMeta {
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.shopLink {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--c-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 주말 작업 순서 */
+.day {
+  margin: 0;
+  padding: 8px 14px;
+  background: var(--c-sub);
+  border-bottom: 1px solid var(--c-hair);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: var(--s2);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--c-hair);
+  word-break: keep-all;
+}
+
+.stepNo {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-mute);
+}
+
+.stepBody {
+  display: grid;
+  gap: 2px;
+}
+
+.stepBody p {
+  margin: 0;
+}
+
+.deviceLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  margin: var(--s4) 0 0;
+  padding: var(--s3) 14px;
+  background: var(--c-label);
+  border: var(--line-box);
+  border-radius: var(--r-row);
+}
+
+.deviceLine p {
+  margin: 0;
+  font-weight: 700;
+}

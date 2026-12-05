@@ -1,0 +1,560 @@
+/* 11-2A 전시관 목록: 묶음 면 + 분류별 비교 행. 행은 가는 구분선, 주 행동(묶음 이동)과 포커스만 굵게 */
+
+.head {
+  padding: var(--s2) 0 var(--s5);
+}
+
+.headEyebrow {
+  margin: 0 0 var(--s2);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-today);
+}
+
+.headTitle {
+  margin: 0;
+  font: 400 clamp(30px, 8vw, 48px) / 1.15 var(--f-display);
+  word-break: keep-all;
+}
+
+.headLead {
+  max-width: 36em;
+  margin: var(--s2) 0 0;
+  color: var(--c-mute);
+  word-break: keep-all;
+}
+
+.headLead a {
+  color: var(--c-ink);
+  font-weight: 700;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+.section {
+  scroll-margin-top: var(--s3);
+}
+
+/* ── 장소 탐색(11-2A 구현 2): 주 탐색. 고른 장소만 검은 바탕, 개수는 공개 데이터에서 계산 ── */
+.places {
+  padding: var(--s3) 0;
+  border-block: 1px solid var(--c-hair);
+}
+
+.placesTitle {
+  margin: 0 0 var(--s2);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.placeList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.place {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px 6px 14px;
+  background: var(--c-label);
+  border: 1.5px solid var(--c-hair);
+  border-radius: var(--r-pill);
+  color: var(--c-ink);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+@media (hover: hover) {
+  .place:hover {
+    border-color: var(--c-ink);
+  }
+}
+
+.place:active {
+  background: var(--c-accent-up);
+  transition: none;
+}
+
+.place[aria-current='page'] {
+  background: var(--c-ink);
+  border-color: var(--c-ink);
+  color: var(--c-on-dark);
+}
+
+.placeCount {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--c-sub);
+  color: var(--c-mute);
+  font-size: 13px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.place[aria-current='page'] .placeCount {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--c-on-dark);
+}
+
+/* 기존 테마 주소로 들어왔을 때: 걸린 조건과 해제 */
+.activeTheme {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin: var(--s3) 0 0;
+  padding: 6px 6px 6px 12px;
+  background: var(--c-label);
+  border-left: 4px solid var(--c-today);
+  border-radius: 0 var(--r-row) var(--r-row) 0;
+  font-size: 14px;
+}
+
+.activeTheme a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--c-ink);
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+/* 목록 아래 보조 링크: 테마로 보기 */
+.themeLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--s3);
+  margin-top: var(--s5);
+  font-size: 14px;
+  color: var(--c-mute);
+}
+
+.themeLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--c-ink);
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+.themeLinks a[aria-current='page'] {
+  color: var(--c-today);
+}
+
+.count {
+  min-height: 24px;
+  margin: var(--s4) 0 var(--s3);
+  font-variant-numeric: tabular-nums;
+}
+
+.count b {
+  font-size: 17px;
+}
+
+.count span {
+  color: var(--c-mute);
+}
+
+/* ── 배치: 좁은 화면은 묶음 → 행, 넓은 화면은 왼쪽 묶음 / 오른쪽 행 ── */
+.layout {
+  display: grid;
+  gap: var(--s5);
+  animation: appear 0.2s ease-out;
+}
+
+.groups {
+  display: grid;
+  gap: var(--s5);
+  min-width: 0;
+}
+
+.groupTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--c-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.groupTitle span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-mute);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 한 줄 = 링크 하나. 제목이 두 줄이 되어도 배지는 행의 세로 가운데 */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 72px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--c-hair);
+  color: var(--c-ink);
+  text-decoration: none;
+}
+
+.rowMain {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowTitle {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.rowMeta,
+.rowExtra {
+  font-size: 14px;
+  color: var(--c-mute);
+  word-break: keep-all;
+}
+
+.rowExtra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-size: 13px;
+}
+
+.theme {
+  color: var(--c-today);
+  font-weight: 700;
+}
+
+/* 가격표(11-2E-2): 누르는 것이 아니라 읽는 것. 노랑·알약·테두리는 버튼에만 쓰고, 유료는 검은 평면 라벨, 무료는 글자만 */
+.badgeFree,
+.badgePaid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  box-sizing: border-box;
+  height: 24px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.badgeFree {
+  color: var(--c-done);
+}
+
+.badgePaid {
+  padding: 0 8px;
+  border-radius: 3px;
+  background: var(--c-ink);
+  color: var(--c-on-dark);
+}
+
+/* ── 묶음 면 ── */
+.bundles {
+  display: grid;
+  gap: var(--s4);
+  scroll-margin-top: var(--s3);
+}
+
+.bundle {
+  display: grid;
+  gap: var(--s3);
+  padding: 20px;
+  background: #e3e9f8;
+  border-top: 5px solid var(--c-today);
+  border-radius: 2px 2px var(--r-panel) var(--r-panel);
+  color: var(--c-ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bundleTag {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-today);
+}
+
+.bundleTitle {
+  font: 400 clamp(26px, 7vw, 36px) / 1.2 var(--f-display);
+  word-break: keep-all;
+}
+
+.bundleValue {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+  color: var(--c-ink);
+  word-break: keep-all;
+}
+
+.bundleValue b {
+  font-size: 16px;
+}
+
+.bundleLead {
+  font-size: 14px;
+  color: var(--c-mute);
+  word-break: keep-all;
+}
+
+.bundlePrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 14px;
+  color: var(--c-mute);
+}
+
+/* 가격 바로 아래 조건: 무료 가이드와 일부 보유 시 가격을 오해 없이 */
+.bundleCondition {
+  padding-left: 10px;
+  border-left: 3px solid var(--c-today);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.bundleMore {
+  display: grid;
+  gap: var(--s3);
+}
+
+.bundleGetTitle {
+  margin-top: var(--s1);
+  padding-top: var(--s3);
+  border-top: 1px solid #b9c5e6;
+  font-weight: 700;
+}
+
+.bundleGet {
+  display: grid;
+  gap: var(--s2);
+  counter-reset: get;
+}
+
+.bundleGet > span {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: 6px;
+  font-size: 14px;
+  color: var(--c-mute);
+  word-break: keep-all;
+  counter-increment: get;
+}
+
+.bundleGet > span::before {
+  content: counter(get);
+  grid-row: span 3;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--c-today);
+  color: var(--c-on-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bundleGet b {
+  display: block;
+  color: var(--c-ink);
+  font-size: 15px;
+}
+
+.bundleDesc {
+  display: block;
+}
+
+.bundleRoutines {
+  display: grid;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.bundleRoutines span::before {
+  content: '· ';
+}
+
+.bundleGo {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 18px;
+  background: var(--c-accent);
+  border: var(--line-box);
+  border-radius: var(--r-pill);
+  font-weight: 700;
+  transition: background-color var(--t-hover);
+}
+
+@media (hover: hover) {
+  .bundle:hover .bundleGo {
+    background: var(--c-accent-up);
+  }
+
+  .bundle:hover .bundleGo span {
+    transform: translateX(calc(4px * var(--m)));
+  }
+}
+
+.bundle:active .bundleGo {
+  background: var(--c-accent-down);
+  box-shadow: inset 0 3px 0 rgba(20, 22, 20, 0.28);
+  transition: none;
+}
+
+.bundleGo span {
+  transition: transform var(--t-hover) var(--e-out);
+}
+
+.footnote {
+  margin: var(--s5) 0 0;
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.skeletonRow {
+  height: 72px;
+  border-bottom: 1px solid var(--c-hair);
+  background: linear-gradient(90deg, var(--c-sub) 0 60%, transparent 60%) no-repeat 2px 24px / 70% 22px;
+}
+
+/* 좁은 화면(11-2A 보완): 스크롤 전에 묶음 가격·조건과 첫 무료 팩이 함께 보이도록
+   묶음은 한 문장 → 가격·조건 → 구성 보기만, 머리 소개·필터 이름표를 줄인다. 본문 14px 이상, 조작 영역 44px 유지 */
+@media (max-width: 639px) {
+  .head {
+    padding: 0 0 var(--s3);
+  }
+
+  .headEyebrow {
+    display: none;
+  }
+
+  .headLead {
+    font-size: 14px;
+  }
+
+  .places {
+    padding: var(--s2) 0;
+  }
+
+  .placesTitle {
+    margin-bottom: 6px;
+  }
+
+  .place {
+    padding-inline: 12px 10px;
+    font-size: 14px;
+  }
+
+  .bundleValue span {
+    font-size: 13px;
+  }
+
+  .count {
+    margin: var(--s3) 0 var(--s2);
+  }
+
+  .layout {
+    gap: var(--s4);
+  }
+
+  .bundle {
+    gap: var(--s2);
+    padding: 16px;
+  }
+
+  .bundleTitle {
+    font-size: 24px;
+  }
+
+  .bundleMore {
+    display: none;
+  }
+
+  .bundleGo {
+    margin-top: var(--s1);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0.35;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .head {
+    padding: var(--s5) 0 var(--s6);
+  }
+
+
+  .layout[data-with-bundle='true'][data-with-rows='true'] {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.3fr);
+    align-items: start;
+    gap: 40px;
+  }
+
+  .layout[data-with-bundle='false'] .groups,
+  .layout[data-with-rows='false'] .bundles {
+    max-width: 760px;
+  }
+
+  .bundles {
+    position: sticky;
+    top: var(--s4);
+  }
+
+  .bundle {
+    padding: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .place {
+    transition: none;
+  }
+
+  .layout {
+    animation: none;
+  }
+}

@@ -1,0 +1,444 @@
+/* 공개 전시관 · 팩 상세 (디자인 토큰은 globals.css) */
+
+.band {
+  margin: 0;
+  padding: 6px 14px;
+  background: var(--c-today);
+  color: var(--c-on-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.stateBox {
+  margin: 0;
+  padding: var(--s4);
+  background: var(--c-label);
+  border: 2px dashed var(--c-dash);
+  border-radius: var(--r-row);
+}
+
+.stateBox p {
+  margin: 0 0 var(--s3);
+}
+
+.stateError {
+  border-style: solid;
+  border-color: var(--c-overdue);
+}
+
+
+/* ── 상세 ── */
+.detailHead {
+  background: var(--c-label);
+  border: var(--line-strong);
+  border-radius: var(--r-label);
+  box-shadow: var(--shadow-label);
+  overflow: hidden;
+}
+
+.detailBody {
+  padding: 14px;
+}
+
+.detailBody h1 {
+  margin: 0 0 var(--s1);
+}
+
+.detailBody p {
+  margin: 0;
+  word-break: keep-all;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border-top: var(--line-box);
+}
+
+.facts div {
+  padding: var(--s2) var(--s3);
+  border-right: 1px solid var(--c-hair);
+}
+
+.facts div:last-child {
+  border-right: 0;
+}
+
+.facts dt {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-mute);
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+.columns {
+  display: grid;
+  gap: var(--s4);
+  margin-top: var(--s5);
+}
+
+.stack {
+  display: grid;
+  gap: var(--s4);
+  align-content: start;
+}
+
+.panel {
+  background: var(--c-label);
+  border: var(--line-box);
+  border-radius: var(--r-panel);
+  overflow: hidden;
+}
+
+.panel > h2,
+.areaFieldset legend {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s2);
+  width: 100%;
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--c-sub);
+  border-bottom: var(--line-box);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.areaPrompt {
+  margin: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--c-hair);
+  font-size: 15px;
+}
+
+.areaFieldset legend,
+.stack {
+  scroll-margin-top: var(--s4);
+}
+
+.areaFieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.areaList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.areaList label {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: center;
+  min-height: 56px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--c-hair);
+  cursor: pointer;
+}
+
+.areaList li:last-child label {
+  border-bottom: 0;
+}
+
+.areaName {
+  display: block;
+  font-weight: 700;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.areaDesc {
+  display: block;
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.supplies,
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.supplies li {
+  display: grid;
+  gap: 2px;
+  padding: var(--s3) 14px;
+  border-bottom: 1px solid var(--c-hair);
+}
+
+.supplies li:last-child {
+  border-bottom: 0;
+}
+
+.supplyName {
+  font-weight: 700;
+}
+
+.supplyText {
+  font-size: 13px;
+  color: var(--c-mute);
+  word-break: keep-all;
+}
+
+.shopLink {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: var(--s1);
+  padding: 4px 12px;
+  border: var(--line-box);
+  border-radius: var(--r-pill);
+  color: var(--c-ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.shopLink:hover {
+  background: var(--c-sub);
+}
+
+.shopNote {
+  font-size: 12px;
+  color: var(--c-mute);
+}
+
+.stepGroup {
+  padding: var(--s3) 14px;
+  border-bottom: 1px solid var(--c-hair);
+}
+
+.stepGroup:last-child {
+  border-bottom: 0;
+}
+
+.stepGroup h3 {
+  margin: 0 0 var(--s1);
+  font-size: 14px;
+  color: var(--c-today);
+}
+
+.stepGroup ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.stepGroup li {
+  padding: 2px 0;
+  word-break: keep-all;
+}
+
+.hint {
+  margin: 0;
+  padding: var(--s4) 14px;
+  color: var(--c-mute);
+}
+
+.source {
+  margin: 0;
+  padding: var(--s3) 14px;
+  font-size: 13px;
+  color: var(--c-mute);
+  border-top: 1px solid var(--c-hair);
+}
+
+/* 담기 막대: 스크롤해도 화면 아래에 붙어 고른 결과와 버튼이 보인다 */
+.add {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  margin-top: var(--s5);
+  padding: var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom, 0px));
+  background: var(--c-label);
+  border: var(--line-strong);
+  border-radius: var(--r-label);
+  box-shadow: 0 -6px 16px rgba(20, 22, 20, 0.12);
+}
+
+/* 11-2C: 무료 담기 막대(AddToSchedule)만 한 줄 — 고른 곳 요약 + 짧은 버튼. 유료·묶음 막대는 그대로 */
+.addRow {
+  flex-wrap: nowrap;
+  padding-block: 10px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+.addRow .addButton {
+  flex: none;
+  width: auto;
+  padding-inline: 18px;
+}
+
+/* 11-2C U03: 고른 곳과 필요한 준비물 요약(머리 바로 아래) */
+.pickSummary {
+  margin-top: var(--s4);
+  padding: var(--s3) 14px;
+  background: var(--c-label);
+  border-left: 4px solid var(--c-today);
+  border-radius: 0 var(--r-row) var(--r-row) 0;
+}
+
+.pickSummary[data-empty='true'] {
+  border-left-color: var(--c-overdue);
+}
+
+.pickStatus {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  word-break: keep-all;
+}
+
+.pickSummary[data-empty='true'] .pickStatus {
+  color: var(--c-overdue);
+  font-weight: 700;
+}
+
+.pickLine b {
+  margin-right: 6px;
+}
+
+.pickLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
+  margin: var(--s1) 0 0;
+}
+
+.pickLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--c-ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+.addSummary {
+  flex: 1 1 220px;
+  min-width: 0;
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  word-break: keep-all;
+}
+
+/* 5곳을 다 골라도 막대 높이가 늘지 않게 한 줄로 자른다(전체 이름은 위 선택 목록과 화면 낭독기로 확인) */
+.addSummary b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.addSummary span {
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.addButton {
+  width: 100%;
+}
+
+.addNotice {
+  margin: var(--s3) 0 0;
+  padding: var(--s3) 14px;
+  background: var(--c-label);
+  border: var(--line-box);
+  border-left: 8px solid var(--c-today);
+  border-radius: var(--r-row);
+}
+
+.addNotice p {
+  margin: 0 0 var(--s1);
+}
+
+.review {
+  margin-top: var(--s5);
+  padding: var(--s3) var(--s4);
+  border: 2px dashed var(--c-dash);
+  border-radius: var(--r-panel);
+  background: var(--c-sub);
+  font-size: 13px;
+  color: var(--c-mute);
+}
+
+.review b {
+  color: var(--c-ink);
+}
+
+@media (min-width: 900px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: start;
+  }
+
+  .addButton {
+    width: auto;
+    min-width: 280px;
+  }
+}
+
+/* 9회차: 승인된 제작자 팩 대표 이미지 */
+.packImage {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  margin: var(--s2) 0 var(--s3);
+  border: var(--line-box);
+  border-radius: var(--r-row);
+  background: var(--c-sub);
+}
+
+/* 10회차 유료 미리보기 */
+.previewList {
+  margin: 0;
+  padding: var(--s3) var(--s4);
+  display: grid;
+  gap: var(--s2);
+  list-style: disc inside;
+  font-weight: 700;
+}
+
+.previewMore {
+  list-style: none;
+  color: var(--c-mute);
+  font-weight: 400;
+}
+
+.previewHint {
+  margin: 0;
+  padding: 0 var(--s4) var(--s3);
+  color: var(--c-mute);
+  font-size: 14px;
+}
+
+.priceBox {
+  margin: 0 var(--s4) var(--s4);
+  padding: var(--s2) var(--s3);
+  border: 1.5px solid var(--c-ink);
+  border-radius: var(--r-row);
+  background: var(--c-sub);
+}
+
+.priceBox b {
+  font-size: 18px;
+}

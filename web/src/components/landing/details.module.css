@@ -1,0 +1,347 @@
+/* ③ 준비물 선반과 ④ 달력·일정 카드의 모양. 구역 배치는 landing.module.css */
+[data-part='tools'][data-pending='true'] :is(h2, .shelf, dl) {
+  visibility: hidden;
+}
+
+.shelf {
+  --h: 196px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  grid-auto-rows: var(--h);
+  background: repeating-linear-gradient(transparent 0 138px, var(--c-ink) 138px 144px, transparent 144px var(--h));
+}
+
+[data-part='tools'] .shelf {
+  margin: 36px 0 34px;
+}
+
+.shelf li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 3px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.shelf svg {
+  flex: none;
+  width: 115px;
+  height: 138px;
+  margin-bottom: 13px;
+  overflow: visible;
+  stroke: var(--c-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+  animation: put 0.2s ease-out;
+}
+
+@keyframes put {
+  from {
+    transform: translateY(-26px);
+  }
+}
+
+.first {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 20px 40px;
+}
+
+.first dt {
+  font-weight: 700;
+}
+
+.first dd {
+  max-width: 24em;
+  margin-top: 6px;
+  font: 400 clamp(22px, 2.5vw, 32px) / 1.32 var(--f-display);
+}
+
+[data-part='again'] .date {
+  margin: 14px 0 8px;
+  font: 400 clamp(72px, 11.6vw, 158px) / 1 var(--f-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.state {
+  color: var(--c-today);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.swap {
+  display: grid;
+  align-items: start;
+  margin: 14px 0 12px;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+  max-width: 590px;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: 1fr;
+  align-self: stretch;
+  border: var(--line);
+  background: var(--c-label);
+  clip-path: inset(calc(102% * var(--k, 1)) 0 0 0);
+}
+
+.days i {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  border-left: 1px solid #b9bab3;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.days i:nth-child(7n + 1) {
+  border-left: 0;
+}
+
+.days i:nth-child(n + 8) {
+  border-top: 1px solid #b9bab3;
+}
+
+.days i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-accent);
+  transform: scaleX(var(--f, 0));
+  transform-origin: left;
+}
+
+.days i:last-child::before {
+  background: var(--c-today);
+}
+
+[data-part='again'][data-due='true'] .days i:last-child {
+  color: var(--c-on-dark);
+}
+
+/* 실제 내 일정(U01)의 대표 카드와 같은 색·순서 */
+.agenda {
+  padding: 16px 20px 18px;
+  border-radius: var(--r-panel);
+  background: #203d76;
+  color: var(--c-on-dark);
+  clip-path: inset(0 0 calc(100% - 100% * var(--k, 1)) 0 round 12px);
+  transform: translateY(calc((1 - var(--k, 1)) * 18px));
+}
+
+.flag {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: #ffe49a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.flag b {
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--c-accent);
+  color: var(--c-ink);
+  font-size: 13px;
+}
+
+.flag i {
+  margin-left: auto;
+  color: #d9e1f4;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.agenda .what {
+  margin: 6px 0 4px;
+  font: 400 clamp(26px, 2.7vw, 36px) / 1.2 var(--f-display);
+}
+
+.areas {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.areas span {
+  margin-right: 2px;
+  padding: 1px 6px;
+  border: 1px solid #ffffff80;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  vertical-align: 2px;
+}
+
+.meta {
+  color: #d9e1f4;
+  font-size: 15px;
+}
+
+[data-part='again'] .note {
+  max-width: 34em;
+  margin-bottom: 20px;
+  color: var(--c-mute);
+}
+
+.done {
+  position: absolute;
+  left: -70px;
+  top: -70px;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.done svg {
+  overflow: visible;
+  stroke: var(--c-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.done circle {
+  fill: var(--c-accent);
+  transform: scale(var(--k));
+}
+
+.done .check {
+  fill: none;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--k));
+  stroke-width: 5;
+}
+
+.spark {
+  fill: var(--c-label);
+  opacity: var(--k);
+  transform: scale(calc(0.6 + 0.4 * var(--k)));
+}
+
+@media (max-width: 820px) {
+  .shelf {
+    --h: 164px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: repeating-linear-gradient(transparent 0 104px, var(--c-ink) 104px 109px, transparent 109px var(--h));
+  }
+
+  [data-part='tools'] .shelf {
+    margin: 26px 0;
+  }
+
+  .shelf svg {
+    width: 87px;
+    max-width: 100%;
+    height: 104px;
+    margin-bottom: 11px;
+  }
+
+  .shelf li {
+    font-size: 14px;
+  }
+
+  .shelf:is([data-count='2'], [data-count='4']) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .first {
+    grid-template-columns: 1fr;
+  }
+
+  [data-part='again'] .date {
+    margin: 4px 0 0;
+    font-size: min(18vw, 92px);
+  }
+
+  .state {
+    font-size: 17px;
+  }
+
+  .swap {
+    margin: 8px 0;
+  }
+
+  .agenda {
+    padding: 11px 14px 12px;
+  }
+
+  .agenda .what {
+    margin: 3px 0 2px;
+    font-size: 23px;
+  }
+
+  .areas {
+    font-size: 14px;
+  }
+
+  .meta {
+    font-size: 13px;
+  }
+
+  .days i {
+    font-size: 14px;
+  }
+
+  [data-part='again'] .note {
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 360px) and (max-width: 820px) {
+  .shelf:is([data-count='7'], [data-count='8']) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .shelf:is([data-count='7'], [data-count='8']) li {
+    font-size: 12.5px;
+  }
+
+  .shelf:is([data-count='7'], [data-count='8']) svg {
+    width: 100%;
+    max-width: 80px;
+  }
+}
+
+@media (max-width: 820px) and (max-height: 700px) {
+  [data-part='again'] .date {
+    font-size: 44px;
+  }
+
+  [data-part='again'] .note {
+    margin-bottom: 2px;
+    font-size: 13px;
+  }
+
+  .state {
+    font-size: 15px;
+  }
+
+  .agenda {
+    padding: 8px 12px 9px;
+  }
+
+  .agenda .what {
+    font-size: 20px;
+  }
+
+  .flag i {
+    display: none;
+  }
+}
