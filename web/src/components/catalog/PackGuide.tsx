@@ -4,6 +4,7 @@ import { useId } from 'react';
 import type { StepGroup } from '@/lib/catalog/selection';
 import type { Supply } from '@/lib/catalog/types';
 import styles from './catalog.module.css';
+import { SourceText } from './SourceText';
 
 /** 준비물 목록: 용도·고르는 기준·외부 구매처 (서버·클라이언트 공용, 상태 없음) */
 export function SupplyPanel({ supplies, title = '① 준비물' }: { supplies: readonly Supply[]; title?: string }) {
@@ -48,7 +49,9 @@ export function StepPanel({ groups, source }: { groups: readonly StepGroup[]; so
           </ol>
         </div>
       ))}
-      <p className={styles.source}>출처: {source}</p>
+      <p className={styles.source}>
+        출처: <SourceText source={source} />
+      </p>
     </section>
   );
 }

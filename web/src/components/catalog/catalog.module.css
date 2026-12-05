@@ -38,6 +38,7 @@
 
 .detailBody {
   padding: 14px;
+  display: flow-root;
 }
 
 .detailBody h1 {
@@ -253,6 +254,14 @@
   font-size: 13px;
   color: var(--c-mute);
   border-top: 1px solid var(--c-hair);
+  word-break: keep-all;
+}
+
+/* 12-I: 출처 안의 공식 안내 링크. 긴 주소는 좁은 화면에서 줄을 바꾼다 */
+.source a {
+  color: var(--c-today);
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 /* 담기 막대: 스크롤해도 화면 아래에 붙어 고른 결과와 버튼이 보인다 */
@@ -406,6 +415,15 @@
   border: var(--line-box);
   border-radius: var(--r-row);
   background: var(--c-sub);
+}
+
+/* 12-I: 넓은 화면은 그림을 오른쪽에, 제목·소개는 왼쪽으로 흐르게(머리 높이를 줄인다) */
+@media (min-width: 900px) {
+  .packImage {
+    float: right;
+    width: 360px;
+    margin: 0 0 var(--s2) var(--s5);
+  }
 }
 
 /* 10회차 유료 미리보기 */

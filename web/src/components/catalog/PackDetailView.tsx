@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { getPack, resolveCatalogSource } from '@/lib/catalog/catalog';
+import { packArt } from '@/lib/catalog/pack-art';
 import { CATEGORY_LABELS, cycleLabel, priceLabel, THEME_LABELS } from '@/lib/catalog/labels';
 import { parseAreaParam, previewSelection, retryHref, selectionHref } from '@/lib/catalog/selection';
 import { hasRestoreMarker } from '@/lib/auth/redirect';
@@ -86,6 +87,7 @@ interface BodyProps {
 
 function PackBody({ pack, areasParam, signedIn, restored, purchaseScheduleId, bundle }: BodyProps) {
   const initialAreaIds = parseAreaParam(pack, areasParam);
+  const art = packArt(pack);
   return (
     <>
       <header className={styles.detailHead}>
@@ -93,14 +95,14 @@ function PackBody({ pack, areasParam, signedIn, restored, purchaseScheduleId, bu
           {CATEGORY_LABELS[pack.category]} · {pack.pricePoints > 0 ? `유료 ${priceLabel(pack.pricePoints)}` : priceLabel(pack.pricePoints)}
           {pack.theme && ` · ${THEME_LABELS[pack.theme]}`}
           {purchaseScheduleId !== undefined && ' · 구매한 팩'}
-          {pack.isDemoContent && ' · 시연용 콘텐츠'}
+          {pack.isDemoContent && ' · 청소때 기본 가이드'}
         </p>
         <div className={styles.detailBody}>
           <h1 className={ui.h1}>{pack.title}</h1>
-          {pack.imageUrl && (
-            // 9회차: 승인된 팩 대표 이미지. 요청마다 만든 짧은 서명 주소(저장하지 않음)라 next/image 최적화 대상이 아니다
+          {art && (
+            // 9회차 제작자 이미지는 요청마다 만든 짧은 서명 주소, 12-I 기본 그림은 정적 SVG·WebP라 next/image 최적화 대상이 아니다
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={pack.imageUrl} alt={`${pack.title} 대표 이미지`} className={styles.packImage} width={480} height={360} />
+            <img src={art.src} alt={art.alt} className={styles.packImage} width={480} height={360} style={art.focus ? { objectPosition: art.focus } : undefined} />
           )}
           <p>{pack.summary}</p>
         </div>

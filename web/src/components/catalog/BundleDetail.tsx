@@ -22,6 +22,7 @@ import ui from '../ui.module.css';
 import styles from './catalog.module.css';
 import b from './bundle.module.css';
 import { BundlePreview, type DeviceOption } from './BundlePreview';
+import { SourceText } from './SourceText';
 
 interface Props {
   pack: PackDetail;
@@ -198,7 +199,7 @@ function BundlePurchased({ pack, device, shopping, steps, titles, mine, missing 
               </ol>
             </div>
           ))}
-          <p className={styles.source}>체크와 완료는 각 일정에서 따로 해요. 출처: {pack.source}</p>
+          <p className={styles.source}>체크와 완료는 각 일정에서 따로 해요. 출처: <SourceText source={pack.source ?? ''} /></p>
         </section>
       </div>
       <div className={styles.add} role="region" aria-label="구매한 팩">
