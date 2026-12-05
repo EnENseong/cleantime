@@ -18,6 +18,9 @@ const blackHanSans = Black_Han_Sans({
 const plexSansKr = IBM_Plex_Sans_KR({
   weight: ['400', '500', '700'],
   subsets: ['latin'],
+  // 12-F: 한글 폰트는 조각(unicode-range)이 번호로만 나뉘어, preload가 켜져 있으면 500·700의
+  // 한글 조각 93개씩을 전부 미리 받았다(첫 방문 1.7MB). 끄면 화면에 쓰인 글자의 조각만 받는다
+  preload: false,
   display: 'swap',
   variable: '--font-plex-kr',
 });

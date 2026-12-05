@@ -65,7 +65,13 @@
   scroll-margin-bottom: -120px;
 }
 
-/* ── ⋯ 날짜 변경: 링크인 카드와 줄 옆에 얹는다 ── */
+/*
+ * ── ⋯ 날짜 변경 ──
+ * 12-F: 링크와 버튼의 누르는 영역이 겹치지 않게 한다(⋯를 조금 빗나가면 상세로 가던 문제).
+ * 줄: 링크 | 6px 빈 틈 | 버튼 44px 의 두 칸. 틈은 어느 쪽도 아니다.
+ * 대표 카드: 모양과 크기는 그대로 두고, 링크의 누르는 영역에서 오른쪽 위 58px 모서리(버튼 + 8px 여유)를 잘라 낸다.
+ * 나중에 메뉴(G-3·G-4)로 바뀌어도 같은 자리의 버튼 하나만 바꾸면 된다.
+ */
 .item,
 .focusBox {
   position: relative;
@@ -75,10 +81,24 @@
   display: grid;
 }
 
+.item[data-more='true'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  column-gap: 6px;
+  border-bottom: 1px solid var(--c-hair);
+}
+
+.item[data-more='true'] .row {
+  border-bottom: 0;
+}
+
+/* 줄의 hover 바탕이 오른쪽 틈까지 번지지 않게(가상 요소도 링크의 누르는 영역이다) */
+.item[data-more='true'] .row::before {
+  inset: 0 0 0 -8px;
+}
+
 .moreButton {
-  position: absolute;
-  right: 0;
-  top: calc(50% - 22px);
   width: 44px;
   height: 44px;
   padding: 0;
@@ -93,9 +113,35 @@
 }
 
 .focusBox .moreButton {
+  position: absolute;
   top: 4px;
   right: 6px;
   color: var(--c-on-dark);
+}
+
+/* 대표 카드: 잘라 낸 모서리에도 같은 바탕이 보이게 상자에 칠하고, 포커스 테두리도 상자에 그린다 */
+.focusBox[data-more='true'] {
+  --more-cut: 58px; /* 버튼(오른쪽 6px + 44px) 왼쪽·아래로 8px 여유 */
+  background: #203d76;
+  border-radius: var(--r-panel);
+  transition: background-color var(--t-hover);
+}
+
+.focusBox[data-more='true'] .focus {
+  background: transparent;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--more-cut)) 0,
+    calc(100% - var(--more-cut)) var(--more-cut),
+    100% var(--more-cut),
+    100% 100%,
+    0 100%
+  );
+}
+
+.focusBox[data-more='true']:has(.focus:focus-visible) {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 4px;
 }
 
 .moreButton:active {
@@ -120,10 +166,6 @@
   cursor: progress;
 }
 
-.item[data-more='true'] .row {
-  padding-right: 44px;
-}
-
 .focusBox[data-more='true'] .flag {
   padding-right: 40px;
 }
@@ -135,6 +177,11 @@
 
   .focusBox .moreButton:hover {
     background: rgba(255, 255, 255, 0.16);
+  }
+
+  /* 카드 링크 위에서만 카드가 어두워진다(⋯ 위에서는 버튼만 반응) */
+  .focusBox[data-more='true']:has(.focus:hover) {
+    background: #19336a;
   }
 }
 

@@ -2,7 +2,7 @@ import { getPack } from '@/lib/catalog/catalog';
 import Link from 'next/link';
 import { PRIVACY_PATH } from '@/lib/privacy';
 import { parseAreaParam } from '@/lib/catalog/selection';
-import { parseAuthMode } from '@/lib/auth/form';
+import { parseAuthMode, SIGNUP_EMAIL_NOTE } from '@/lib/auth/form';
 import { nextIntent, safeNextPath } from '@/lib/auth/redirect';
 import { AUTH_NOTICE_TEXT, parseAuthNotice } from '@/lib/auth/oauth';
 import ui from '../ui.module.css';
@@ -69,6 +69,8 @@ export async function LoginView({ next: rawNext, mode: rawMode, error }: { next:
             <p className={styles.divider}>
               <span>또는 이메일로</span>
             </p>
+            {/* 12-F: 이메일 가입 제한은 가입 화면에서만(로그인 이용자에게는 보이지 않는다) */}
+            {isSignup && <p className={styles.signupNote}>{SIGNUP_EMAIL_NOTE}</p>}
             <AuthForm key={mode} mode={mode} next={next} />
           </div>
         </section>
