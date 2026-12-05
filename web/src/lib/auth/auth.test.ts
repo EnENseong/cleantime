@@ -124,6 +124,12 @@ describe('로그인 폼 검증과 오류 문구', async () => {
     expect(parseAuthMode('signup')).toBe('signup');
     expect(parseAuthMode(['x'])).toBe('login');
   });
+
+  it('기본 메일 발송이 막힌 주소는 다시 시도 대신 Google 가입을 안내해야 한다 (12-D)', () => {
+    const text = authErrorMessage('email_address_not_authorized', 'signup');
+    expect(text).toContain('Google로 계속하기');
+    expect(text).not.toContain('잠시 후 다시 시도');
+  });
 });
 
 describe('상세 조회 실패 후 다시 시도 (4회차 보완)', async () => {

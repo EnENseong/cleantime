@@ -77,3 +77,9 @@
 .brand:focus-visible {
   outline-offset: -3px;
 }
+
+/* 12-D: 세션 확인 전 메뉴 자리(막대 높이 유지) */
+.navPending {
+  display: block;
+  min-height: 44px;
+}

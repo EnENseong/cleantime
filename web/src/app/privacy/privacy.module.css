@@ -1,0 +1,113 @@
+/* 12-D 개인정보처리방침: 읽기 좋은 폭의 문서. 색·선은 기존 라벨 카드 규칙을 따른다 */
+.page {
+  max-width: 760px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.band {
+  display: inline-block;
+  margin: 0 0 var(--s3);
+  padding: 4px 12px;
+  background: var(--c-today);
+  color: var(--c-on-dark);
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lead {
+  margin: 0 0 var(--s4);
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.summary {
+  display: grid;
+  gap: var(--s2);
+  margin: 0 0 var(--s5);
+  padding: var(--s3) var(--s4);
+  list-style: none;
+  background: var(--c-label);
+  border: var(--line-strong);
+  border-radius: var(--r-label);
+  box-shadow: var(--shadow-label);
+  font-weight: 700;
+}
+
+.summary li::before {
+  content: '✓';
+  margin-right: 8px;
+  color: var(--c-today);
+}
+
+.section {
+  margin: 0 0 var(--s5);
+  line-height: 1.7;
+}
+
+.section h2 {
+  margin: 0 0 var(--s2);
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--c-ink);
+  font-size: 19px;
+}
+
+.section p {
+  margin: 0 0 var(--s2);
+}
+
+.table {
+  margin: 0 0 var(--s2);
+  background: var(--c-label);
+  border: var(--line-box);
+  border-radius: var(--r-row);
+}
+
+.table > div {
+  display: grid;
+  grid-template-columns: 9.5em 1fr;
+  gap: var(--s3);
+  padding: 12px var(--s3);
+}
+
+.table > div + div {
+  border-top: 1px solid var(--c-hair);
+}
+
+.table dt {
+  font-weight: 700;
+}
+
+.table dd {
+  margin: 0;
+}
+
+.list {
+  margin: 0 0 var(--s2);
+  padding-left: 1.2em;
+}
+
+.list li + li {
+  margin-top: 6px;
+}
+
+.fine {
+  color: var(--c-mute);
+  font-size: 14px;
+}
+
+.back {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4);
+  margin: var(--s5) 0 0;
+  font-weight: 700;
+}
+
+@media (max-width: 560px) {
+  .table > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

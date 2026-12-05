@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { getSessionRole } from '@/lib/auth/role';
-import { ActiveNav, NavLinks } from './ActiveNav';
+import { ActiveNav } from './ActiveNav';
 import styles from './AppHeader.module.css';
 
 /** 세션은 요청 시점 값이라 경계 안에서 확인한다 (cacheComponents) */
@@ -17,7 +17,8 @@ export function AppHeader() {
       <Link href="/" className={styles.brand}>
         청소때
       </Link>
-      <Suspense fallback={<NavLinks pathname={null} signedIn={false} />}>
+      {/* 12-D: 세션을 확인하기 전에는 메뉴 자리만 비워 둔다(회원에게 잠깐 ‘로그인’이 보이던 문제) */}
+      <Suspense fallback={<span className={styles.navPending} aria-hidden="true" />}>
         <SessionNav />
       </Suspense>
     </header>

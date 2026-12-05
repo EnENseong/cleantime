@@ -1,4 +1,6 @@
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
+import { PRIVACY_PATH } from '@/lib/privacy';
 import { signOutAction } from '@/app/account/actions';
 import { loginHref } from '@/lib/auth/redirect';
 import { pointsText } from '@/lib/member/apply';
@@ -78,6 +80,9 @@ export async function AccountView({ applied = false }: { applied?: boolean }) {
           로그아웃
         </button>
       </form>
+      <p className={styles.policyLink}>
+        <Link href={PRIVACY_PATH}>개인정보처리방침</Link> · 정보 삭제 요청 방법
+      </p>
     </main>
   );
 }
