@@ -20,7 +20,7 @@ const COLLECTED: { when: string; items: string }[] = [
   { when: 'Google로 로그인', items: 'Google이 알려 주는 이메일 주소, 이름, 프로필 사진 주소, Google 계정 식별값. 요청 범위는 이메일·기본 프로필뿐이에요' },
   { when: '계정', items: '역할(일반 사용자·제작자·운영자), 로그인 방식, 가입 시각, 최근 로그인 시각' },
   { when: '청소 일정', items: '담은 팩, 고른 청소 부위, 첫 예정일·다음 예정일·주기, 회차별 단계 체크, 완료한 날짜와 예정일 대비 기록, 직전 날짜 변경을 되돌리기 위한 기록' },
-  { when: '제작자 신청·제작', items: '신청 문장, 약관 동의 버전과 시각, 심사 결과와 반려 사유, 작성한 팩(이름·준비물·방법·대표 이미지)' },
+  { when: '제작자 전환·제작', items: '제작자 약관 동의 버전과 시각, 작성한 팩(이름·준비물·방법·대표 이미지), 팩 심사 결과와 반려 사유 (2026-12-06 전 제작자 신청 문장·결과는 기록으로 보관)' },
   { when: '모의 포인트', items: '포인트 잔액, 구매한 팩과 가격·수수료·제작자 몫, 포인트 증감 기록, 제작자의 판매 내역' },
 ];
 
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
 
       <section className={styles.section} aria-labelledby="pv-purpose">
         <h2 id="pv-purpose">1. 처리 목적</h2>
-        <p>회원 식별과 로그인 유지, 청소 일정 저장과 다음 청소일 계산, 제작자 신청·팩 심사, 모의 포인트 구매와 판매 내역 표시에만 정보를 써요.</p>
+        <p>회원 식별과 로그인 유지, 청소 일정 저장과 다음 청소일 계산, 제작자 전환·팩 심사, 모의 포인트 구매와 판매 내역 표시에만 정보를 써요.</p>
       </section>
 
       <section className={styles.section} aria-labelledby="pv-items">

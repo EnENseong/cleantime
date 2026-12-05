@@ -8,7 +8,6 @@ import { CHARGE_PATH, WALLET_PATH } from '@/lib/member/return-fill';
 import { PointTicket } from '../points/PointParts';
 import points from '../points/points.module.css';
 import type { Role } from '@/lib/auth/role';
-import { listMyApplications } from '@/lib/creator/applications';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { CreatorSection } from '../creator/CreatorSection';
 import ui from '../ui.module.css';
@@ -26,18 +25,16 @@ const ROLES: readonly Role[] = ['user', 'creator', 'admin'];
 
 /**
  * A02 내 계정: 맨 위 포인트 이용권(11-3B, 충전·내역) → 제작자 구역 → 계정 정보 → 로그아웃.
- * 11-1회차: 역할 아래에 ‘제작자’ 구역(신청 전·검토 중·반려·제작자). 역할은 요청마다 DB에서 다시 읽어
- * 승인 직후 같은 세션에서 새로고침하면 바로 ‘제작자’가 된다.
+ * 12-J: 이용권 아래에 역할별 다음 행동 하나(공유하기·제작 공간·심사). 역할은 요청마다 DB에서 다시 읽는다.
  */
-export async function AccountView({ applied = false }: { applied?: boolean }) {
+export async function AccountView() {
   const supabase = await createServerSupabase();
   const { data } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
   const user = data.user;
   if (!user) redirect(loginHref('/account'));
-  const [{ data: profile }, balance, applications] = await Promise.all([
+  const [{ data: profile }, balance] = await Promise.all([
     supabase!.from('profiles').select('role').eq('id', user.id).maybeSingle(),
     getMyBalance(),
-    listMyApplications(user.id),
   ]);
   const role = ROLES.includes(profile?.role as Role) ? (profile!.role as Role) : null;
   const providers = [...new Set((user.identities ?? []).map((i) => i.provider))]
@@ -57,7 +54,7 @@ export async function AccountView({ applied = false }: { applied?: boolean }) {
           </Link>
         </PointTicket>
       </div>
-      {role && <CreatorSection role={role} applications={applications.ok ? applications.data : null} justApplied={applied} />}
+      {role && <CreatorSection role={role} />}
       <section className={styles.card} aria-label="계정 정보" style={{ marginTop: 'var(--s5)' }}>
         <dl className={styles.facts}>
           <div>

@@ -33,12 +33,12 @@ export async function PackEditView({ id }: { id: string | undefined }) {
 
   // 11-1회차: 편집 주소로 바로 들어와도 현재 약관 동의 전이면 편집기 대신 동의 안내(동의하면 같은 주소에서 편집기가 열린다)
   const gate = await studioTermsGate(session.user.id, 'edit');
-  if (gate) return <Shell title={id ? '팩 수정' : '새 팩 작성'}>{gate}</Shell>;
+  if (gate) return <Shell title={id ? '청소 팩 수정' : '새 청소 팩'}>{gate}</Shell>;
 
   if (!id) {
     const newId = crypto.randomUUID();
     return (
-      <Shell title="새 팩 작성">
+      <Shell title="새 청소 팩">
         <PackEditor key={newId} packId={newId} initial={emptyForm()} imageUrl={null} isNew />
       </Shell>
     );
@@ -58,7 +58,7 @@ export async function PackEditView({ id }: { id: string | undefined }) {
   if (!result.data) {
     return (
       <Shell title="팩을 찾을 수 없어요">
-        <p className={ui.dashedBox}>내 팩 목록에서 다시 골라 주세요.</p>
+        <p className={ui.dashedBox}>제작 공간에서 다시 골라 주세요.</p>
       </Shell>
     );
   }
@@ -66,7 +66,7 @@ export async function PackEditView({ id }: { id: string | undefined }) {
   if (!isEditable(result.data.status)) redirect(`/studio/packs/${result.data.id}`);
 
   return (
-    <Shell title={result.data.status === 'rejected' ? '반려된 팩 수정' : '팩 수정'}>
+    <Shell title={result.data.status === 'rejected' ? '반려된 팩 고치기' : '청소 팩 이어서 쓰기'}>
       {result.data.status === 'rejected' && <RejectNotice reason={result.data.rejectReason} revision={result.data.revision} />}
       {/* 숨겨 둔 이전 화면(React Activity)의 입력 상태를 다른 팩·더 새로 저장된 내용에 재사용하지 않게 key로 새로 만든다 */}
       <PackEditor
@@ -85,9 +85,9 @@ function RejectNotice({ reason, revision }: { reason: string | null; revision: n
   return (
     <div className={ui.dashedBox} role="note" style={{ marginBottom: 'var(--s5)' }}>
       <p>
-        <b>{revision}차 신청 반려 사유</b> · {reason ?? '사유를 불러오지 못했어요'}
+        <b>{revision}차 요청 반려 사유</b> · {reason ?? '사유를 불러오지 못했어요'}
       </p>
-      <p>내용을 고치고 ‘전시 신청’을 누르면 {revision + 1}차로 다시 심사를 받아요. 임시 저장만 하면 반려 상태로 남아요.</p>
+      <p>내용을 고치고 ‘심사 요청’을 누르면 {revision + 1}차로 다시 심사를 받아요. 임시 저장만 하면 반려 상태로 남아요.</p>
     </div>
   );
 }
@@ -96,7 +96,7 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className={ui.main}>
       <Link href="/studio" className={ui.back}>
-        ← 내 팩
+        ← 제작 공간
       </Link>
       <h1 className={ui.h1}>{title}</h1>
       {children}

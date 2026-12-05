@@ -1,3 +1,4 @@
+-- ※ 12-J부터 신청·승인 방식이 폐지되어 apply_creator·review_creator_application 실행 권한이 없다. 이 시험은 20261206120000 이전 DB 기준 기록이며, 이후는 12j-creator-switch.sql을 쓴다.
 -- 11-1회차 제작자 신청·심사·약관 동의 DB 검증 (원격에서 실행해도 마지막 rollback으로 아무것도 남지 않는다)
 -- 실행: supabase db query --remote --yes -f supabase/tests/11-1-creator-applications.sql
 -- 트랜잭션 안에서만 있는 사용자: 신청 회원 U(구매 이력 없음), 다른 회원 V, 기존 제작자 C(동의 기록 없음), 운영자 M.

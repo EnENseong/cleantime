@@ -2,7 +2,7 @@
 
 import { refresh } from 'next/cache';
 import { getSessionRole } from '@/lib/auth/role';
-import { APPLY_MESSAGES } from '@/lib/creator/apply-form';
+import { TERMS_CHANGED, TERMS_REQUIRED } from '@/lib/creator/terms';
 import { agreeTerms } from '@/lib/creator/applications';
 
 export interface AgreeState {
@@ -20,7 +20,7 @@ export async function agreeTermsAction(_prev: AgreeState, formData: FormData): P
   const session = await getSessionRole();
   if (!session || session.role !== 'creator') return { formError: '제작자 계정으로 다시 로그인해 주세요.', seq };
   const agreed = formData.get('agree') === 'on';
-  if (!agreed) return { error: APPLY_MESSAGES.termsRequired, seq };
+  if (!agreed) return { error: TERMS_REQUIRED, seq };
 
   const result = await agreeTerms(true, String(formData.get('termsVersion') ?? ''));
   if (!result.ok) return { formError: '동의를 저장하지 못했어요. 잠시 후 다시 눌러 주세요.', seq };
@@ -31,8 +31,8 @@ export async function agreeTermsAction(_prev: AgreeState, formData: FormData): P
       return { seq };
     case 'terms_changed':
       refresh();
-      return { formError: '약관이 새 버전으로 바뀌었어요. 바뀐 약관을 읽고 다시 동의해 주세요.', seq };
+      return { formError: TERMS_CHANGED, seq };
     case 'refused':
-      return { error: APPLY_MESSAGES.termsRequired, seq };
+      return { error: TERMS_REQUIRED, seq };
   }
 }

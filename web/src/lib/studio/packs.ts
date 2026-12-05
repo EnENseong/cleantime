@@ -33,6 +33,8 @@ export interface CreatorPack extends CreatorPackSummary {
   imageUrl: string | null;
   supplies: SupplyInput[];
   steps: string[];
+  /** 작성자 구분용(UID 앞 8자리) — 운영자 심사 화면에서 같은 제작자의 요청을 알아보는 데만 쓴다 */
+  ownerTag: string;
 }
 
 export const IMAGE_BUCKET = 'pack-images';
@@ -41,7 +43,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isPackId = (id: unknown): id is string => typeof id === 'string' && UUID.test(id);
 
 const SUMMARY = 'id,title,status,updated_at,submitted_at,revision,reject_reason,theme,public_pack_id,price_points';
-const DETAIL = `${SUMMARY},summary,category,condition_label,cycle_days,source_note,image_path,creator_pack_supplies(position,name,purpose,criteria),creator_pack_steps(position,body)`;
+const DETAIL = `${SUMMARY},owner_id,summary,category,condition_label,cycle_days,source_note,image_path,creator_pack_supplies(position,name,purpose,criteria),creator_pack_steps(position,body)`;
 
 interface SummaryRow {
   id: string;
@@ -57,6 +59,7 @@ interface SummaryRow {
 }
 
 interface DetailRow extends SummaryRow {
+  owner_id: string;
   summary: string;
   category: PackCategory | null;
   condition_label: string;
@@ -93,6 +96,7 @@ export function toCreatorPack(r: DetailRow, imageUrl: string | null): CreatorPac
     sourceNote: r.source_note,
     imagePath: r.image_path,
     imageUrl,
+    ownerTag: r.owner_id.slice(0, 8),
     // DB가 돌려주는 하위 행 순서는 정해져 있지 않다 → position으로 다시 맞춘다
     supplies: [...(r.creator_pack_supplies ?? [])].sort(byPosition).map(({ name, purpose, criteria }) => ({ name, purpose, criteria })),
     steps: [...(r.creator_pack_steps ?? [])].sort(byPosition).map((s) => s.body),
@@ -160,8 +164,9 @@ export function submitMyPack(id: string, payload: object): Promise<QueryResult<S
   });
 }
 
-export const IMAGE_TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
-export const IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+import { IMAGE_MAX_BYTES, IMAGE_TYPES } from './pack-form';
+
+export { IMAGE_MAX_BYTES, IMAGE_TYPES };
 
 export type ImageOutcome = { status: 'saved'; url: string | null } | { status: 'locked' };
 

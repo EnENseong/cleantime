@@ -498,3 +498,353 @@ textarea.input {
   align-items: center;
   text-decoration: none;
 }
+
+/* ── 12-J C01 제작 공간 ── */
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+  align-items: center;
+  justify-content: space-between;
+  margin: var(--s4) 0 var(--s5);
+  padding: var(--s3) 0;
+  border-top: 1px dashed var(--c-dash);
+  border-bottom: 1px dashed var(--c-dash);
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  margin: 0;
+  font-size: 15px;
+}
+
+.counts b {
+  font-variant-numeric: tabular-nums;
+}
+
+.counts span[data-zero='true'] {
+  color: var(--c-mute);
+}
+
+.counts span[data-status='rejected'][data-zero='false'] b {
+  color: var(--c-overdue);
+}
+
+.earnings {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s4);
+  border: var(--line-box);
+  border-radius: var(--r-pill);
+  background: var(--c-label);
+  color: var(--c-ink);
+  text-decoration: none;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .earnings:hover {
+    background: var(--c-sub);
+  }
+}
+
+.group {
+  margin-bottom: var(--s5);
+}
+
+.group > h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0 0 var(--s3);
+  font-size: 17px;
+}
+
+.group > h2 span {
+  min-width: 24px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--c-ink);
+  color: var(--c-on-dark);
+  font-size: 13px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.row[data-status='rejected'] {
+  border-left: 8px solid var(--c-overdue);
+}
+
+.row[data-status='draft'] {
+  border-style: dashed;
+}
+
+.rowAction {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rowReason {
+  grid-column: 1 / -1;
+  padding: var(--s2) var(--s3);
+  border-radius: 6px;
+  background: var(--c-sub);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 479px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rowAction {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+.first {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+  max-width: 640px;
+  padding: var(--s5);
+  background: var(--c-label);
+  border: var(--line-strong);
+  border-radius: var(--r-label);
+  box-shadow: var(--shadow-label);
+}
+
+.first h2 {
+  margin: 0;
+  font: 400 22px/1.2 var(--f-display);
+}
+
+.first ol {
+  margin: 0;
+  padding-left: 1.3em;
+  display: grid;
+  gap: var(--s3);
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.first b {
+  display: block;
+}
+
+/* ── 12-J C02 작성 화면 ── */
+.legend {
+  margin: 0;
+  font-size: 14px;
+  color: var(--c-mute);
+  word-break: keep-all;
+}
+
+.sections {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: var(--s5);
+}
+
+/* 필수 표시: 작은 검은 라벨 (선택은 .optional 회색 글자) */
+.need {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--c-ink);
+  color: var(--c-on-dark);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  vertical-align: 2px;
+}
+
+.inputRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.suffix {
+  font-size: 14px;
+  color: var(--c-mute);
+}
+
+.choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  gap: var(--s2);
+}
+
+.choice legend {
+  padding: 0;
+  margin-bottom: var(--s1);
+}
+
+/* 무료 / 포인트 필요: 두 칸 선택 (고른 칸은 노랑 — 누르는 것) */
+.segments {
+  display: inline-flex;
+  justify-self: start;
+  border: var(--line-box);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background: var(--c-label);
+}
+
+.segments label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 0 var(--s4);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.segments label + label {
+  border-left: var(--line-box);
+}
+
+.segments label[data-on='true'] {
+  background: var(--c-accent);
+}
+
+.segments label:has(input:focus-visible) {
+  outline: 3px solid var(--c-focus);
+  outline-offset: -5px;
+}
+
+.segments input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--c-ink);
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0 var(--s3);
+  border: 1.5px solid var(--c-ink);
+  border-radius: var(--r-pill);
+  background: var(--c-label);
+  color: var(--c-ink);
+  font: 700 14px/1 var(--f-body);
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--c-accent);
+}
+
+/* 준비물 한 줄: 넓은 화면은 이름 | 용도 | 기준, 좁은 화면은 칸 이름 위에 */
+.supplyGrid {
+  display: grid;
+  gap: var(--s2);
+}
+
+.supplyGrid label {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.supplyGrid label > span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-mute);
+}
+
+@media (min-width: 720px) {
+  .supplyGrid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 3fr);
+  }
+}
+
+textarea.stepInput {
+  min-height: 72px;
+}
+
+.preview[data-empty='true'] {
+  max-width: 160px;
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed var(--c-dash);
+  color: var(--c-mute);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.previewPanel {
+  padding: var(--s3) var(--s4);
+  background: var(--c-label);
+  border: var(--line-box);
+  border-radius: var(--r-panel);
+}
+
+.previewPanel > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.previewPanel[open] > summary {
+  margin-bottom: var(--s2);
+}
+
+.previewTitle {
+  margin: var(--s3) 0;
+  font: 400 24px/1.2 var(--f-display);
+}
+
+.barStatus[data-missing='true'] {
+  color: var(--c-overdue);
+  font-weight: 700;
+}
+
+.bar[data-leave='true'] {
+  border-color: var(--c-overdue);
+}
+
+.bar[data-leave='true'] .barStatus {
+  color: var(--c-ink);
+}
+
+/* 좁은 화면 저장 막대: 상태 한 줄 + 버튼 두 개 한 줄 (두 줄 넘게 화면을 가리지 않게) */
+@media (max-width: 599px) {
+  .bar {
+    gap: var(--s2);
+    padding: var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom, 0px));
+  }
+  .bar .barStatus {
+    flex-basis: 100%;
+  }
+  .bar > button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-left: var(--s2);
+    padding-right: var(--s2);
+  }
+}
+
+select.input {
+  height: 48px;
+}
