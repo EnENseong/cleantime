@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { NO_INDEX } from '@/lib/site';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { AgendaExample } from '@/components/demo/AgendaExample';
@@ -8,7 +9,7 @@ import ui from '@/components/ui.module.css';
 import { agendaDateLine } from '@/lib/member/agenda';
 import { EXAMPLE_CASES, exampleToday, parseExampleCase, type ExampleCase } from '@/lib/member/agenda-examples';
 
-export const metadata: Metadata = { title: '내 일정 배치 예시 (검토용)' };
+export const metadata: Metadata = { title: '내 일정 배치 예시 (검토용)', robots: NO_INDEX };
 
 /**
  * 11-2B 검토용: 실제 회원 화면과 같은 배치(AgendaView)를 고정 날짜 예시 데이터로 보여 준다.

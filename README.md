@@ -1,5 +1,7 @@
 # 청소때
 
+[![세면대는 닦았는데, 기둥 뒤는요? — 청소때](web/public/og/og-landing.png)](https://cheongsottae.vercel.app)
+
 > 세탁조, 침구, 배수구, 세면대 기둥 뒤처럼 "언제 닦았더라?" 싶은 청소를 루틴 팩으로 일정에 올려 두는 웹 서비스
 
 - 배포 주소: https://cheongsottae.vercel.app
@@ -150,6 +152,8 @@ erDiagram
 - 완료하면 먼지 진행 줄이 끝까지 차고 결과 카드에 확인 도장과 다음 청소일 형광펜이 찍힌다. 연출은 방금 완료한 응답에서 한 번만 나온다.
 - 주간·월간 달력 전환은 달력 높이만 바뀌고 화면이 저절로 스크롤되지 않는다.
 - 첫 화면 3D는 스크롤 위치로 장면을 계산한다. 모션 감소 설정이거나 화면이 낮으면 장면을 고정하지 않고 정지 그림과 글로 같은 내용을 보여 준다.
+- 심볼은 랜딩의 먼지를 단순화한 ‘노란 바탕 + 검은 먼지 방석 + 흰 눈’이다. 16·32px은 16 픽셀 격자에 맞춘 작은 형태를 따로 그려 탭에서도 두 눈이 보인다. 원본과 다시 뽑는 방법은 `web/brand/`(`symbol.js`, `render.sh`).
+- 외부 노출: 탭 아이콘·Apple Touch Icon·manifest(홈 화면 바로가기는 브라우저에서 열림), 1200×630 공유 이미지(첫 화면은 욕실 장면, 나머지는 심볼), 팩 상세는 팩 이름·공개 소개로 제목과 공유 카드를 만든다. 회원 일정·유료 본문·고른 부위는 메타데이터에 넣지 않는다. 회원·제작자·운영자·로그인·시연 화면은 검색에서 뺀다(`robots.txt`·noindex).
 - 색·글자·간격·컴포넌트 규칙은 [`docs/05-design-system.md`](docs/05-design-system.md).
 
 ## 폴더 구조
@@ -172,6 +176,8 @@ erDiagram
     │   ├── fixtures/           검증용 대체 처리기 (CHECKOUT_FIXTURES=1 빌드에서만 경로 생성)
     │   └── proxy.ts            세션 갱신·경로 분기
     ├── public/landing/         첫 화면 그림
+    ├── public/og/, public/brand/  공유 이미지, 앱 아이콘(512·maskable)·심볼 SVG
+    ├── brand/                  심볼 원본(symbol.js)과 아이콘·공유 이미지 렌더(render.sh)
     ├── supabase/
     │   ├── migrations/         DB 구조·RLS·함수
     │   ├── tests/              SQL 회귀 시험 (끝에서 rollback)
@@ -233,7 +239,7 @@ npx supabase db query --remote -f supabase/tests/07-member-completions.sql
 | GitHub | 이 저장소. `main` = 운영 배포 |
 | Vercel | 프로젝트 `cleantime`, Root Directory `web`, Next.js, Node 24, 환경변수 필수 2개(Production·Preview), 함수 지역 `icn1`(`web/vercel.json`), 운영 주소 `cheongsottae.vercel.app`(미리보기 배포는 Vercel 로그인 보호) |
 | Supabase Auth | Site URL = `https://cheongsottae.vercel.app`, Redirect URLs에 `https://cheongsottae.vercel.app/**`(로컬 주소 유지) |
-| Google OAuth | 승인된 리디렉션 URI는 Supabase의 `https://<project>.supabase.co/auth/v1/callback` 그대로 |
+| Google OAuth | 승인된 리디렉션 URI는 Supabase의 `https://<project>.supabase.co/auth/v1/callback` 그대로. 그래서 Google 계정 선택 화면에는 이 인증 서버 주소(`…supabase.co`)가 보인다(커스텀 도메인·브랜드 인증은 하지 않음) |
 
 배포 뒤 작업 흐름: 기능 브랜치 → PR → Vercel 미리보기 확인 → `main`에 병합하면 자동 배포(`main` 직접 push는 하지 않는다). 미리보기 배포도 같은 Supabase를 쓰므로 DB 마이그레이션은 앱보다 먼저, 이전 앱과도 호환되게 적용한다(`supabase db push --dry-run`으로 먼저 확인).
 

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>청소때 브랜드 자산 렌더</title>
+<!--
+  12-G-2 브랜드 자산 원본. 주소 뒤 #이름 으로 한 장씩 그린다(render.sh가 Chrome 헤드리스로 PNG를 뽑는다).
+  공유 이미지 글꼴은 앱과 같은 Black Han Sans·IBM Plex Sans KR. 앱 번들에는 들어가지 않는다.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@500;700&display=block" rel="stylesheet">
+<style>
+:root{--paper:#EDECE6;--ink:#141614;--yellow:#FFD43B;--blue:#2347C6}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;overflow:hidden}
+#stage{position:relative;overflow:hidden;color:var(--ink);font-family:'IBM Plex Sans KR',sans-serif;word-break:keep-all}
+#stage svg{display:block}
+.wm{font-family:'Black Han Sans',sans-serif;font-weight:400;line-height:1}
+.h{font-family:'Black Han Sans',sans-serif;font-weight:400;line-height:1.12;letter-spacing:-.01em}
+mark{background:linear-gradient(transparent 52%,var(--yellow) 52%,var(--yellow) 92%,transparent 92%);color:inherit;padding:0 .06em}
+.lock{display:flex;align-items:center;gap:18px}
+.chip{display:inline-flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:8px 22px;font:700 26px 'IBM Plex Sans KR',sans-serif}
+.chip i{width:14px;height:14px;border-radius:50%;background:var(--blue);display:inline-block}
+.abs{position:absolute}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="symbol.js"></script>
+<script>
+const { symbolSVG } = window.CheongsoSymbol;
+const SCENE = '../public/landing/scenes/back.webp';
+
+// 공유 이미지 A: 첫 화면(/) 전용. 랜딩의 욕실 장면과 이름표를 그대로 쓴다
+function ogLanding() {
+  return `<div style="width:1200px;height:630px;background:var(--paper)">
+    <div class="abs" style="left:612px;top:44px;width:540px;height:542px;border:6px solid var(--ink);border-radius:28px;overflow:hidden;background:#fff url(${SCENE}) -400px -362px / 1300px auto no-repeat">
+      <span class="abs" style="left:236px;top:316px;background:var(--yellow);border:4px solid var(--ink);border-radius:999px;padding:6px 20px;font:700 30px 'IBM Plex Sans KR',sans-serif">✓ 기둥 뒤</span>
+    </div>
+    <div class="abs lock" style="left:72px;top:60px">${symbolSVG({ size: 68 })}<span class="wm" style="font-size:44px">청소<mark>때</mark></span></div>
+    <div class="abs h" style="left:72px;top:180px;font-size:88px">세면대는<br>닦았는데,<br><mark>기둥 뒤</mark>는요?</div>
+    <div class="abs" style="left:76px;top:540px;font:500 28px 'IBM Plex Sans KR',sans-serif">고르면 준비물 · 방법 · 다음 청소일까지</div>
+  </div>`;
+}
+// 공유 이미지 B: 그 밖의 공개 화면 기본. w·h를 바꿔 GitHub Social preview(1280×640)에도 쓴다
+function ogDefault(w = 1200, h = 630) {
+  const dx = (w - 1200) / 2, dy = (h - 630) / 2;
+  return `<div style="width:${w}px;height:${h}px;background:var(--yellow)">
+    <div class="abs" style="left:${60 + dx}px;top:${125 + dy}px">${symbolSVG({ size: 400, bare: true })}</div>
+    <div class="abs" style="left:${500 + dx}px;top:${92 + dy}px"><span class="wm" style="font-size:50px">청소때</span></div>
+    <div class="abs h" style="left:${500 + dx}px;top:${176 + dy}px;font-size:104px">잊기 쉬운<br>청소를 제때</div>
+    <div class="abs" style="left:${500 + dx}px;top:${446 + dy}px;display:flex;flex-wrap:wrap;gap:12px;width:640px">
+      <span class="chip"><i></i>세탁조 30일마다</span><span class="chip"><i></i>배수구 30일마다</span><span class="chip"><i></i>이불 90일마다</span>
+    </div>
+  </div>`;
+}
+// maskable: 안드로이드가 원·둥근 사각으로 잘라도 먼지가 가운데 80% 안에 남게 줄인다
+function maskable(size) {
+  const inner = Math.round(size * 0.72);
+  return `<div style="width:${size}px;height:${size}px;background:var(--yellow);display:grid;place-items:center">${symbolSVG({ size: inner, bare: true, small: false })}</div>`;
+}
+
+const ASSETS = {
+  'tile-16': () => symbolSVG({ size: 16 }),
+  'tile-32': () => symbolSVG({ size: 32 }),
+  'tile-48': () => symbolSVG({ size: 48 }),
+  'tile-192': () => symbolSVG({ size: 192 }),
+  'square-180': () => symbolSVG({ size: 180, corner: 0 }),
+  'square-512': () => symbolSVG({ size: 512, corner: 0 }),
+  'maskable-512': () => maskable(512),
+  'og-landing': ogLanding,
+  'og-default': () => ogDefault(),
+  'github-social': () => ogDefault(1280, 640),
+};
+
+const name = location.hash.slice(1) || 'og-default';
+document.getElementById('stage').innerHTML = ASSETS[name]();
+document.title = 'ready:' + name;
+</script>
+</body>
+</html>

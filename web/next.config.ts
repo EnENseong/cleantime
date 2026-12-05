@@ -1,9 +1,14 @@
 import type { NextConfig } from "next";
+import { HTML_LIMITED_BOT_UA_RE_STRING } from "next/dist/shared/lib/router/utils/is-bot";
 
 const nextConfig: NextConfig = {
   // 11-2C-2A: 로컬 대체 처리기(결제·저장 검증용) 경로는 CHECKOUT_FIXTURES=1 빌드에만 생긴다(평소 빌드·배포에는 없음)
   pageExtensions: ['tsx', 'ts', ...(process.env.CHECKOUT_FIXTURES === '1' ? ['fixture.tsx', 'fixture.ts'] : [])],
   cacheComponents: true,
+  // 12-G-2: 스트리밍 metadata(팩 상세의 generateMetadata)를 <head>에 먼저 담아 줄 수집기.
+  // Next 기본 목록(facebookexternalhit·Twitterbot·Slackbot·Yeti 등)은 그대로 두고 카카오톡 수집기만 더한다.
+  // 이 목록에 맞는 요청만 metadata를 기다리므로 일반 방문자의 응답 속도는 그대로다
+  htmlLimitedBots: new RegExp(`${HTML_LIMITED_BOT_UA_RE_STRING}|kakaotalk-scrap`, 'i'),
   partialPrefetching: true,
   // 개발 모드(next dev)에서만 서버의 fetch(Supabase 요청 포함)를 전체 주소로 터미널에 찍는다.
   // 프로덕션(next start)·배포에는 적용되지 않는다.

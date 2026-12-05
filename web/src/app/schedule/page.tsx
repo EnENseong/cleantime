@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
+import { NO_INDEX } from '@/lib/site';
 import { Suspense } from 'react';
 import { MemberSchedule } from '@/components/member/MemberSchedule';
 import ui from '@/components/ui.module.css';
 
-export const metadata: Metadata = { title: '내 일정' };
+export const metadata: Metadata = { title: '내 일정', robots: NO_INDEX };
 
 export default function MemberSchedulePage({ searchParams }: PageProps<'/schedule'>) {
   return (

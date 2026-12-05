@@ -1,11 +1,18 @@
 import type { Metadata } from 'next';
+import { shareMetadata } from '@/lib/site';
 import Link from 'next/link';
 import ui from '@/components/ui.module.css';
 import { CATALOG_HOME } from '@/lib/routes';
 import { PRIVACY_CONTACT_EMAIL, PRIVACY_DELETE_DAYS, PRIVACY_EFFECTIVE_DATE, PRIVACY_OPERATOR } from '@/lib/privacy';
 import styles from './privacy.module.css';
 
-export const metadata: Metadata = { title: '개인정보처리방침' };
+const PRIVACY_DESCRIPTION = '청소때가 어떤 정보를 왜 모으고 얼마나 보관하는지 안내해요.';
+
+export const metadata: Metadata = {
+  title: '개인정보처리방침',
+  description: PRIVACY_DESCRIPTION,
+  ...shareMetadata({ title: '개인정보처리방침 | 청소때', description: PRIVACY_DESCRIPTION, path: '/privacy' }),
+};
 
 /** 처리하는 정보: 실제 화면·DB에 있는 것만 적는다(12-D). 바꾸면 이 표도 함께 고친다 */
 const COLLECTED: { when: string; items: string }[] = [

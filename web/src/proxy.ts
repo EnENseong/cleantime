@@ -42,6 +42,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // 정적 파일·이미지·인증 콜백(자체 처리)은 제외
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|auth/callback|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
+  // 정적 파일·이미지·인증 콜백(자체 처리)·검색엔진 파일(robots·sitemap·manifest, 12-G-2)은 제외
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|auth/callback|robots.txt|sitemap.xml|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
 };

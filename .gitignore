@@ -47,3 +47,6 @@ coverage/
 
 # Vercel 로컬 연결 정보
 .vercel/
+
+# 12-G-2: 브랜드 자산 렌더 중간 결과(다시 만들 수 있음)
+/web/brand/out/

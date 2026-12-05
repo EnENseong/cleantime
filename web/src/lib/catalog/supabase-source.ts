@@ -45,6 +45,16 @@ export async function fetchPackRows(client: SupabaseClient): Promise<PackRow[]> 
 }
 
 /**
+ * 12-G-2: 공유·검색용 승인 팩 한 건. 목록과 같은 공개 열만 읽는다(본문·출처·이미지 서명 없음).
+ * 공개 키 클라이언트로만 부른다.
+ */
+export async function fetchPackSummaryRow(client: SupabaseClient, id: string): Promise<PackRow | null> {
+  const { data, error } = await client.from('packs').select(LIST_SELECT).eq('id', id).eq('status', 'approved').maybeSingle();
+  if (error) throw new CatalogFetchError(`팩 요약 조회 실패: ${error.message}`);
+  return (data as unknown as PackRow | null) ?? null;
+}
+
+/**
  * 승인된 팩 상세. 하위 행(부위·준비물·방법)은 RLS가 열람 가능할 때만(무료, 또는 이 클라이언트의 세션이 산 팩) 돌려준다.
  * 상세 출처는 같은 조건의 pack_source()로 받는다 — null이면 미리보기.
  * 클라이언트: 비회원은 공개 키, 로그인 회원은 세션 클라이언트(구매자 본문). 결과를 캐시하지 않는다.
