@@ -72,7 +72,7 @@ export function CreatorSwitchBody({ terms, hadApplication }: { terms: CreatorTer
             checkLabel="제작자 약관을 읽고 동의해요"
             submitLabel="제작자로 시작하기"
             pendingLabel="제작자로 바꾸는 중…"
-            note={`동의하면 바로 제작 공간이 열려요. 동의한 약관 버전(${terms.version})과 시각은 서버에 기록돼요.`}
+            note={`동의하면 바로 첫 청소법을 작성할 수 있어요. 동의한 약관 버전(${terms.version})과 시각은 서버에 기록돼요.`}
           />
         </section>
       </div>

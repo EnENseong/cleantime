@@ -8,6 +8,7 @@ import { CHARGE_PATH, WALLET_PATH } from '@/lib/member/return-fill';
 import { PointTicket } from '../points/PointParts';
 import points from '../points/points.module.css';
 import type { Role } from '@/lib/auth/role';
+import { listMyPacks } from '@/lib/studio/packs';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { CreatorSection } from '../creator/CreatorSection';
 import ui from '../ui.module.css';
@@ -25,7 +26,8 @@ const ROLES: readonly Role[] = ['user', 'creator', 'admin'];
 
 /**
  * A02 내 계정: 맨 위 포인트 이용권(11-3B, 충전·내역) → 제작자 구역 → 계정 정보 → 로그아웃.
- * 12-J: 이용권 아래에 역할별 다음 행동 하나(공유하기·제작 공간·심사). 역할은 요청마다 DB에서 다시 읽는다.
+ * 12-J: 이용권 아래에 역할별 다음 행동(공유하기·심사, 12-K 제작자는 새 청소법·내가 만든 청소법 개수·판매·적립).
+ * 역할은 요청마다 DB에서 다시 읽는다.
  */
 export async function AccountView() {
   const supabase = await createServerSupabase();
@@ -37,6 +39,9 @@ export async function AccountView() {
     getMyBalance(),
   ]);
   const role = ROLES.includes(profile?.role as Role) ? (profile!.role as Role) : null;
+  // 제작자만 작성한 청소법 개수를 읽는다(실패하면 개수만 숨김)
+  const packs = role === 'creator' ? await listMyPacks() : null;
+  const packCount = packs?.ok ? packs.data.length : null;
   const providers = [...new Set((user.identities ?? []).map((i) => i.provider))]
     .map((p) => PROVIDER_LABEL[p] ?? p)
     .join(', ');
@@ -54,7 +59,7 @@ export async function AccountView() {
           </Link>
         </PointTicket>
       </div>
-      {role && <CreatorSection role={role} />}
+      {role && <CreatorSection role={role} packCount={packCount} />}
       <section className={styles.card} aria-label="계정 정보" style={{ marginTop: 'var(--s5)' }}>
         <dl className={styles.facts}>
           <div>

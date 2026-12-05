@@ -20,10 +20,10 @@ export async function PackStatusView({ id, submitted }: { id: string; submitted:
   if (!result.ok || !result.data) {
     return (
       <main className={ui.main}>
-        <Link href="/studio" className={ui.back}>← 제작 공간</Link>
+        <Link href="/studio" className={ui.back}>← 내가 만든 청소법</Link>
         <h1 className={ui.h1}>{result.ok ? '팩을 찾을 수 없어요' : '신청 내역을 불러오지 못했어요'}</h1>
         <div className={ui.dashedBox} role={result.ok ? undefined : 'alert'}>
-          <p>{result.ok ? '제작 공간에서 다시 골라 주세요.' : '잠시 후 다시 시도해 주세요.'}</p>
+          <p>{result.ok ? '내가 만든 청소법에서 다시 골라 주세요.' : '잠시 후 다시 시도해 주세요.'}</p>
           {!result.ok && <a className={ui.button} href={from}>다시 시도</a>}
         </div>
       </main>
@@ -36,9 +36,9 @@ export async function PackStatusView({ id, submitted }: { id: string; submitted:
 export function PackStatusBody({ pack, submitted, from }: { pack: CreatorPack; submitted: boolean; from: string }) {
   return (
     <main className={ui.main}>
-      <Link href="/studio" className={ui.back}>← 제작 공간</Link>
+      <Link href="/studio" className={ui.back}>← 내가 만든 청소법</Link>
       {submitted && pack.status === 'in_review' && (
-        <RestoreNotice message={pack.revision > 1 ? `${pack.revision}차로 다시 심사를 요청했어요. 결과는 제작 공간에서 알려 드려요.` : '심사를 요청했어요. 승인되면 전시관에 공개되고, 결과는 제작 공간에서 알려 드려요.'} cleanHref={from} />
+        <RestoreNotice message={pack.revision > 1 ? `${pack.revision}차로 다시 심사를 요청했어요. 결과는 ‘내가 만든 청소법’에서 확인해요.` : '심사를 요청했어요. 승인되면 전시관에 공개되고, 결과는 ‘내가 만든 청소법’에서 확인해요.'} cleanHref={from} />
       )}
       <StatusCard pack={pack} />
       <PackContent pack={pack} />
@@ -94,7 +94,7 @@ function StatusCard({ pack }: { pack: CreatorPack }) {
         </dl>
         {pack.status === 'draft' && (
           <Link href={`/studio/packs/edit?id=${pack.id}`} className={ui.button}>
-            이어서 쓰기
+            이어서 작성
           </Link>
         )}
         {pack.status === 'rejected' && (
