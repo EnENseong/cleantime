@@ -50,15 +50,15 @@ export const SEED_SUPPLIES: SupplyRow[] = [
   supply('plastic-bag', '비닐봉지', '거름망 찌꺼기 버리기', null),
 ];
 
-// 12-I: 실제로 확인한 공식 안내만 출처로 적는다. 확인한 근거가 없는 팩은 그렇다고 밝힌다.
+// 12-I: 실제로 확인한 공식 안내만 출처로 적는다. 공식 근거가 없는 팩은 자체 작성 가이드라고 밝히고 제품 표시사항을 먼저 보게 한다.
 const LG_DRUM = 'https://www.lge.co.kr/support/solutions-1436232784400';
 const LG_TOP = 'https://www.lge.co.kr/support/solutions-1430889036106';
 const SOURCE = {
-  bathroom: '청소때 기본 가이드 · 제조사 공식 안내로 확인한 출처는 없어요. 세정제의 양·기다리는 시간·쓸 수 있는 표면은 각 제품 표시사항을 따르세요.',
+  bathroom: '청소때 자체 작성 가이드예요. 사용하는 세정제의 표시사항(양·기다리는 시간·쓸 수 있는 표면)과 수전 도금·유리·대리석 같은 소재별 관리 방법을 먼저 확인해 주세요.',
   washerDrum: `LG전자 고객지원 「[LG 드럼세탁기 청소] 세탁기 관리 방법을 알고 싶어요」(2026.05.29) 기준 — 통살균 월 1~2회, 고무패킹 월 1회, 산소계 클리너 권장. 코스 이름·클리너 넣는 곳은 제조사·모델마다 달라 사용설명서를 확인하세요. ${LG_DRUM}`,
   washerTop: `LG전자 고객지원 「[LG 통돌이 세탁기 청소] 통세척/통살균 하는 방법을 알고 싶어요」(2026.12.04) 기준 — 월 1회 통세척, 코스가 없는 모델의 불림 방법, 산소계 클리너 권장. 다른 제조사는 사용설명서를 확인하세요. ${LG_TOP}`,
-  bedding: '청소때 기본 가이드 · 세탁 방법은 각 이불·베개의 세탁 라벨(취급 표시)을 기준으로 해요. 90일 주기는 청소때가 정한 기본값이고, 제조사 공식 근거로 확인하지 않았어요.',
-  drain: '청소때 기본 가이드 · 제조사 공식 안내로 확인한 출처는 없어요. 세정제의 양·시간·쓸 수 있는 배관은 제품 표시사항을 따르세요.',
+  bedding: '청소때 자체 작성 가이드예요. 이불·베개의 세탁 라벨(취급 표시)과 충전재별 관리 방법을 먼저 확인해 주세요. 90일 주기는 청소때가 제안하는 기본값이에요.',
+  drain: '청소때 자체 작성 가이드예요. 사용하는 배수구 세정제의 표시사항(양·기다리는 시간·쓸 수 있는 배관 재질)을 먼저 확인해 주세요.',
   draft: '초안',
 };
 
@@ -102,7 +102,7 @@ export const SEED_PACKS: SeedPack[] = [
   },
   {
     id: 'washer-drum', title: '드럼 세탁조·고무패킹 관리', category: 'washer', sort_order: 2,
-    summary: '세탁조 청소 코스를 돌리고, 도는 동안 고무패킹 주름까지 닦는 드럼 세탁기 한 달 기본 관리예요. 제조사와 상관없이 쓸 수 있게 코스 이름은 설명서를 따르도록 안내해요.',
+    summary: '세탁조부터 고무패킹 안쪽까지, 한 달에 한 번 챙기는 드럼 세탁기 기본 관리예요.',
     condition_label: '드럼 세탁기 · 세탁조 청소 포함', price_points: 0, cycle_days: 30,
     status: 'approved', source_note: SOURCE.washerDrum, is_demo_content: true, areas: [],
     supplies: [[null, 'drum-tub-cleaner'], [null, 'rubber-gloves'], [null, 'dry-cloth'], [null, 'soft-brush']],
