@@ -3,6 +3,8 @@
    그 조건은 scene/stage.ts의 PINNABLE과 같아야 한다. */
 .root {
   --head: 49px;
+  /* 장면 길이의 높이 단위. 터치 기기는 stage.ts가 px로 고정한다(앱 막대로 높이가 조금 바뀌어도 문서가 밀리지 않게, 12-H) */
+  --vh: 1svh;
   --line: 2px solid var(--c-ink);
   position: relative;
   isolation: isolate;
@@ -69,10 +71,24 @@
   pointer-events: none;
 }
 
-.room canvas {
+.room canvas,
+.roomAgain canvas {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* 12-H: 마지막 장면의 캔버스 자리. 고정 장면 안에 있어 스크롤·탄성 스크롤 때 내용과 함께 움직이고,
+   이 상자 밖(아래 검은 구역)에는 그려지지 않는다. 폭은 화면 전체, 글보다 아래 */
+.roomAgain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 50vw);
+  z-index: -1;
+  width: 100vw;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .wrap {
@@ -291,7 +307,7 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   align-items: center;
   min-height: calc(100vh - var(--head));
-  min-height: calc(100svh - var(--head));
+  min-height: calc(var(--vh) * 100 - var(--head));
   padding: 32px 0 36px;
 }
 
@@ -483,7 +499,7 @@ li:last-child > .row {
   display: grid;
   align-items: center;
   min-height: calc(100vh - var(--head));
-  min-height: calc(100svh - var(--head));
+  min-height: calc(var(--vh) * 100 - var(--head));
   padding: clamp(48px, 6vw, 80px) 0;
 }
 
@@ -750,17 +766,17 @@ li:last-child > .row {
   .root:not([data-flat]) {
     .find {
       --run: 238;
-      height: calc(100svh - var(--head) + var(--run) * 1svh);
+      height: calc(var(--vh) * (100 + var(--run)) - var(--head));
     }
 
     .again {
-      height: calc(335svh - var(--head));
+      height: calc(var(--vh) * 335 - var(--head));
     }
 
     .stage {
       position: sticky;
       top: var(--head);
-      height: calc(100svh - var(--head));
+      height: calc(var(--vh) * 100 - var(--head));
       padding: 0;
     }
 
@@ -790,7 +806,7 @@ li:last-child > .row {
 
       /* 욕실이 먼저, 글과 목록은 그 아래. 파란 면이 욕실 뒤로 올라온 다음 제목이 나온다 */
       .pick {
-        --slot: min(max(37svh, 236px), 80vw);
+        --slot: min(max(calc(var(--vh) * 37), 236px), 80vw);
         margin-top: calc(-1 * var(--slot));
       }
     }

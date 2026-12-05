@@ -58,6 +58,8 @@ export function AgainScene({ guide, selected, toPick }: Props) {
           <Poster name="again" src={hero === EXAMPLE_AREA ? undefined : AREA_VISUALS[hero]?.src} />
           <DoneMark />
         </div>
+        {/* 마지막 장면의 3D 캔버스 자리(글 뒤, z-index -1). 첫 자식은 글 상자여야 한다(stage.ts) */}
+        <div className={styles.roomAgain} data-room-again aria-hidden="true" />
       </div>
     </section>
   );
