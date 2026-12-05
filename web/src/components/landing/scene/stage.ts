@@ -4,9 +4,12 @@ import { ease, glide, lerp, lerpVec, span } from './math';
 import type { DrawOptions, Renderer } from './renderer';
 import { BACK, DONE_AT, PIN_AT, ROOM_ALL, ROOM_SINK, SIDE, TIP_AT, againScene, findPose, openScene, outPose, type Scene } from './scenes';
 import { STILL, buildTrack, evenPace, follow, progressAt, samePlace, settle, type Follower, type Progress, type Track } from './timeline';
+import { pickHost, pickScrollMode, shouldRelock, type CanvasHost, type ScrollMode, type ViewSize } from './scroll-mode';
 
 /** 고정 장면을 쓸 수 있는 화면(landing.module.css의 같은 조건과 맞춘다) */
 const PINNABLE = '(scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 500px)';
+/** 마우스·트랙패드 없이 터치로만 스크롤하는 기기 */
+const TOUCH_ONLY = '(hover: none) and (pointer: coarse)';
 const MOBILE = 820;
 const IDLE_MS = 140;
 const MARK_MS = 180;
@@ -24,9 +27,32 @@ interface Metrics extends Track {
   marks: readonly number[];
 }
 
+export interface StageOptions {
+  /** 진단 화면에서만: follow|direct = 따라가기 방식만, touch = 터치 기기처럼(방식 + 높이 단위 고정) */
+  scrollMode?: string | null;
+}
+
+/** 진단 화면이 읽는 현재 상태(12-H). 개인정보 없음 */
+export interface StageState {
+  mode: ScrollMode;
+  host: CanvasHost;
+  flat: boolean;
+  /** 실제 스크롤 위치와 그림이 그려진 위치 */
+  scrollY: number;
+  drawnY: number;
+  part: Part | '';
+  /** 고정 장면의 실제·그림 진행률(발견·물러나기·반복) */
+  real: string;
+  drawn: string;
+  unit: number;
+  canvas: { top: number; bottom: number } | null;
+  events: readonly string[];
+}
+
 export interface Stage {
   /** 고른 부위(팩 순서)와 마지막 장면에서 닦을 부위 */
   select(ids: readonly string[], heroId: string): void;
+  inspect(): StageState;
   destroy(): void;
 }
 
@@ -34,8 +60,8 @@ export interface Stage {
  * 스크롤과 욕실 그림을 잇는다. 매 프레임 React를 거치지 않고 필요한 요소만 직접 바꾼다.
  * 할 일이 없으면(스크롤·칠 멈춤) 프레임을 요청하지 않는다.
  */
-export function createStage(root: HTMLElement): Stage {
-  return new LandingStage(root);
+export function createStage(root: HTMLElement, options: StageOptions = {}): Stage {
+  return new LandingStage(root, options);
 }
 
 class LandingStage implements Stage {
@@ -48,6 +74,14 @@ class LandingStage implements Stage {
   private readonly stop = new AbortController();
   private readonly resized = new ResizeObserver(() => this.measure());
   private readonly pinnable = matchMedia(PINNABLE);
+  private readonly touchOnly = matchMedia(TOUCH_ONLY);
+  private readonly hosts: Record<CanvasHost, HTMLElement>;
+  private readonly probe = document.createElement('div');
+  private canvas: HTMLCanvasElement | null = null;
+  private host: CanvasHost = 'room';
+  private mode: ScrollMode = 'follow';
+  private locked: ViewSize | null = null;
+  private readonly events: string[] = [];
   private renderer: Renderer | null = null;
   private graphics: 'loading' | 'ready' | 'none' = 'loading';
   private lost = 0;
@@ -72,7 +106,10 @@ class LandingStage implements Stage {
   private quality = 1;
   private dayText = '';
 
-  constructor(private readonly root: HTMLElement) {
+  constructor(
+    private readonly root: HTMLElement,
+    private readonly options: StageOptions,
+  ) {
     const part = (name: string) => this.find(`[data-part="${name}"]`);
     const slot = (name: string) => this.find(`[data-slot="${name}"]`);
     this.part = { find: part('find'), pick: part('pick'), tools: part('tools'), again: part('again'), places: part('places') };
@@ -81,10 +118,16 @@ class LandingStage implements Stage {
     this.stageAgain = this.find('[data-stage]', this.part.again);
     this.pins = [...root.querySelectorAll<HTMLElement>('[data-pin]')];
     this.days = [...root.querySelectorAll<HTMLElement>('[data-day]')];
+    this.hosts = { room: this.find('[data-room]'), again: this.find('[data-room-again]', this.stageAgain) };
+    // 100svh를 px로 재는 자: 자리를 차지하지 않는다
+    this.probe.style.cssText = 'position:absolute;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+    this.probe.setAttribute('aria-hidden', 'true');
+    root.append(this.probe);
     const { signal } = this.stop;
     addEventListener('scroll', this.wake, { passive: true, signal });
     addEventListener('resize', () => this.measure(), { signal });
     this.pinnable.addEventListener('change', () => this.measure(), { signal });
+    this.touchOnly.addEventListener('change', () => this.measure(), { signal });
     this.measure();
     [root, this.header(), this.stageFind.firstElementChild, this.stageAgain.firstElementChild].forEach((e) => e && this.resized.observe(e));
     void this.loadGraphics();
@@ -102,7 +145,38 @@ class LandingStage implements Stage {
     this.resized.disconnect();
     cancelAnimationFrame(this.frame);
     this.releaseGraphics();
+    this.probe.remove();
+    this.root.style.removeProperty('--vh');
     delete this.root.dataset.graphics;
+  }
+
+  inspect(): StageState {
+    const m = this.metrics;
+    const fmt = (p: Progress) => [p.find, p.out, p.again].map((v) => v.toFixed(3)).join(' / ');
+    const rect = this.canvas?.getBoundingClientRect();
+    const middle = innerHeight / 2;
+    const part = (Object.keys(this.part) as Part[]).find((k) => {
+      const b = this.part[k].getBoundingClientRect();
+      return b.top <= middle && b.bottom > middle;
+    });
+    return {
+      mode: this.mode,
+      host: this.host,
+      flat: this.flat,
+      scrollY,
+      drawnY: this.at.pos,
+      part: part ?? '',
+      real: m && !this.flat ? fmt(progressAt(scrollY, m)) : '-',
+      drawn: m && !this.flat ? fmt(progressAt(this.at.pos, m)) : '-',
+      unit: this.locked ? this.locked.height / 100 : 0,
+      canvas: rect ? { top: rect.top, bottom: rect.bottom } : null,
+      events: this.events,
+    };
+  }
+
+  private note(text: string) {
+    this.events.push(`${(performance.now() / 1000).toFixed(1)}s ${text}`);
+    if (this.events.length > 30) this.events.shift();
   }
 
   private find(query: string, within: HTMLElement = this.root): HTMLElement {
@@ -117,7 +191,8 @@ class LandingStage implements Stage {
 
   private async loadGraphics() {
     const canvas = document.createElement('canvas');
-    this.find('[data-room]').replaceChildren(canvas);
+    this.canvas = canvas;
+    this.hosts[this.host].replaceChildren(canvas);
     let renderer: Renderer | null = null;
     try {
       const { createRenderer } = await import('./renderer');
@@ -154,14 +229,20 @@ class LandingStage implements Stage {
   private releaseGraphics() {
     this.renderer?.destroy();
     this.renderer = null;
-    this.find('[data-room]').replaceChildren();
+    this.canvas?.remove();
+    this.canvas = null;
   }
 
   /* ── 크기 재기 ── */
 
   private measure() {
+    this.mode = pickScrollMode(this.isTouch(), this.options.scrollMode);
+    this.lockUnit();
+    // 캔버스 크기는 따로 맞춘다(고정 캔버스는 100lvh라 앱 막대에 따라 바뀔 수 있다)
+    this.renderer?.resize(this.quality);
     const key = () => [innerWidth, this.root.offsetHeight, this.stageFind.offsetHeight, this.header()?.offsetHeight, this.pinnable.matches, this.graphics].join();
     if (key() === this.layoutKey) return this.wake(); // 모바일 주소창처럼 그림 자리가 그대로면 다시 재지 않는다
+    this.note(`재기 ${innerWidth}×${innerHeight} 문서 ${this.root.offsetHeight}`);
     const before = this.metrics;
     const wasFlat = this.flat;
     const turned = this.width !== innerWidth;
@@ -170,7 +251,6 @@ class LandingStage implements Stage {
     this.root.style.setProperty('--head', `${this.head}px`);
     this.flat = this.needsFlat();
     this.root.toggleAttribute('data-flat', this.flat);
-    this.renderer?.resize(this.quality);
     this.tipWidth = this.find('[data-tip]').offsetWidth;
     this.metrics = this.readMetrics();
     this.layoutKey = key();
@@ -179,6 +259,26 @@ class LandingStage implements Stage {
     this.draw();
     this.wake();
   }
+
+  /**
+   * 터치 기기: 장면 길이의 기준 높이(--vh)를 고정한다. 앱 막대가 나타나고 사라질 때마다 svh가 바뀌는 브라우저
+   * (앱 안 브라우저 등)에서 장면 길이가 화면 높이의 수 배씩 바뀌어 문서가 밀리는 것을 막는다.
+   * 폭이 바뀌거나(회전) 높이가 크게 바뀔 때만 다시 잰다. 마우스 기기는 CSS의 svh를 그대로 쓴다.
+   */
+  private lockUnit() {
+    if (!this.isTouch()) {
+      this.locked = null;
+      this.root.style.removeProperty('--vh');
+      return;
+    }
+    const next = { width: innerWidth, height: this.probe.offsetHeight };
+    if (!next.height || !shouldRelock(this.locked, next)) return;
+    if (this.locked) this.note(`높이 단위 ${this.locked.height} → ${next.height}`);
+    this.locked = next;
+    this.root.style.setProperty('--vh', `${next.height / 100}px`);
+  }
+
+  private isTouch = () => this.touchOnly.matches || this.options.scrollMode === 'touch';
 
   /** 글이 한 화면에 다 들어오지 않거나(확대·눕힌 휴대폰) 그림을 못 쓰면 고정 장면을 쓰지 않는다 */
   private needsFlat(): boolean {
@@ -220,15 +320,19 @@ class LandingStage implements Stage {
 
   private keepPlace(before: readonly number[]) {
     if (!this.metrics || this.seenY < 1 || performance.now() < this.snapUntil) return;
-    scrollTo(0, samePlace(this.seenY, before, this.metrics.marks));
+    const y = samePlace(this.seenY, before, this.metrics.marks);
+    this.note(`같은 장면 찾기 ${Math.round(this.seenY)} → ${Math.round(y)}`);
+    scrollTo(0, y);
     this.seenY = scrollY;
     this.at = { pos: this.goal(true), vel: 0 };
   }
 
   /* ── 따라가기 ── */
 
+  /** 터치(direct)에서는 정착하지 않는다 — 손을 떼거나 멈춘 자리의 장면을 그대로 보여 준다 */
   private goal(idle: boolean): number {
-    return this.flat || !this.metrics ? scrollY : settle(scrollY, this.metrics.holds, this.heading, idle);
+    if (this.flat || !this.metrics || this.mode === 'direct') return scrollY;
+    return settle(scrollY, this.metrics.holds, this.heading, idle);
   }
 
   /** 다 따라갔으면 false */
@@ -239,6 +343,11 @@ class LandingStage implements Stage {
       this.lastInput = now;
     }
     this.seenY = scrollY;
+    // 터치: 그림이 실제 스크롤 위치에 바로 붙는다(관성 스크롤 뒤에 혼자 더 움직이거나 되돌아가지 않게)
+    if (this.mode === 'direct') {
+      this.at = { pos: scrollY, vel: 0 };
+      return moved !== 0;
+    }
     const idle = now - this.lastInput > IDLE_MS;
     // 바로가기·Home·End처럼 멀리 건너뛰면 지나온 장면을 되감지 않는다
     const jump = this.flat || Math.abs(moved) > innerHeight * 1.2 || now < this.snapUntil;
@@ -293,12 +402,34 @@ class LandingStage implements Stage {
     const p = this.flat ? STILL : progressAt(this.at.pos, this.metrics);
     const { slot } = this;
     const at = { find: slot.find.getBoundingClientRect(), pick: slot.pick.getBoundingClientRect(), again: slot.again.getBoundingClientRect() };
+    this.placeCanvas(this.seen(at.find) || this.seen(at.pick), this.seen(at.again));
     if (this.renderer) {
       const used = [this.flat ? this.drawStill(at) : this.drawOpening(p, at), this.drawAgain(p, at.again)];
       if (!used.some(Boolean)) this.renderer.clear();
     }
     this.writeOpening(p);
     this.writeAgain(p);
+  }
+
+  /**
+   * 마지막 장면은 그 구역(고정 장면) 안의 캔버스에 그린다. 화면 고정 캔버스는 스크롤보다 한두 프레임 늦게
+   * 다시 그려지고, 탄성 스크롤 때는 내용만 움직여 그림이 아래 검은 구역을 덮었다.
+   * 구역 안에 두면 브라우저가 내용과 함께 옮기고 구역 밖은 잘린다.
+   */
+  private placeCanvas(opening: boolean, again: boolean) {
+    const next = pickHost(this.host, { opening, again });
+    if (next === this.host) return;
+    this.host = next;
+    if (!this.canvas) return;
+    this.hosts[next].append(this.canvas);
+    this.renderer?.resize(this.quality);
+  }
+
+  /** 캔버스 왼쪽 위의 화면 위치(화면 고정 캔버스는 0, 0) */
+  private origin(): { x: number; y: number } {
+    if (this.host === 'room' || !this.canvas) return { x: 0, y: 0 };
+    const { left, top } = this.canvas.getBoundingClientRect();
+    return { x: left, y: top };
   }
 
   private seen = (b: { top: number; bottom: number }) => b.bottom > this.head && b.top < innerHeight;
@@ -312,6 +443,7 @@ class LandingStage implements Stage {
   /** 고정 장면 없이: 완성된 두 그림을 각자 자리에 */
   private drawStill(at: Record<'find' | 'pick', Box>): boolean {
     this.painted = false;
+    if (this.host !== 'room') return false;
     if (this.seen(at.find)) {
       this.paint(openScene(SIDE, ROOM_SINK, this.picked), at.find, { clip: innerWidth > MOBILE ? this.part.find.getBoundingClientRect() : at.find });
       this.placeTip(at.find, 1);
@@ -327,7 +459,7 @@ class LandingStage implements Stage {
   private drawOpening(p: Progress, at: Record<'find' | 'pick', Box>): boolean {
     const m = this.metrics!;
     const slot = this.openingSlot(p.slide, at.pick);
-    const visible = this.seen({ top: slot.top, bottom: slot.top + slot.height });
+    const visible = this.host === 'room' && this.seen({ top: slot.top, bottom: slot.top + slot.height });
     this.painted = false;
     if (visible) {
       const out = m.paceOut(p.outCamera);
@@ -366,13 +498,15 @@ class LandingStage implements Stage {
   private drawAgain(p: Progress, at: Box): boolean {
     if (!this.seen(at)) return false;
     const clip = this.flat && innerWidth > MOBILE ? this.part.again.getBoundingClientRect() : at;
-    this.paint(againScene(this.hero, p.wipe, p.day), at, { clip });
+    const o = this.origin();
+    const slot = { left: at.left - o.x, top: at.top - o.y, width: at.width, height: at.height };
+    this.paint(againScene(this.hero, p.wipe, p.day), slot, { clip: { top: clip.top - o.y, bottom: clip.bottom - o.y } });
     const done = this.find('[data-done]');
     const k = this.flat ? 0 : span(p.again, 0.3, 0.36) * (1 - span(p.again, 0.465, 0.49));
     const [x, y] = this.renderer!.project(DONE_AT[this.hero]);
     done.style.visibility = k ? 'visible' : 'hidden';
     done.style.setProperty('--k', ease(k).toFixed(3));
-    done.style.transform = `translate(${(x - at.left).toFixed(1)}px,${(y - at.top).toFixed(1)}px)`;
+    done.style.transform = `translate(${(x - slot.left).toFixed(1)}px,${(y - slot.top).toFixed(1)}px)`;
     return true;
   }
 
