@@ -18,7 +18,7 @@ export function buildSeedSql() {
   const links = SEED_PACKS.flatMap((p) => p.supplies.map(([area, supply], i) => [p.id, area, supply, i + 1]));
   const steps = SEED_PACKS.flatMap((p) => p.steps.map(([area, body], i) => [p.id, area, i + 1, body]));
   return `-- 자동 생성 파일: scripts/generate-seed-sql.mjs (원본 src/lib/catalog/seed.ts). 직접 고치지 않는다.
--- 시연용 콘텐츠: 청소 방법·고르는 기준은 제품 표시사항과 제조사 안내로 확인 전이다.
+-- 12-I: 출처는 각 팩의 source_note(확인한 공식 안내 또는 근거 없음 표시). 원격 기존 데이터에는 이 파일 대신 supabase/ops/12i-*.sql 을 쓴다(부위 삭제가 일정 FK를 깬다).
 begin;
 
 insert into public.supplies (id, name, purpose, criteria, shop_url, shop_label) values
