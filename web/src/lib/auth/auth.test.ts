@@ -186,3 +186,13 @@ describe('11-1회차 제작자 신청 /account/creator · /admin/creators', () =
     expect(safeNextPath('/admin/creatorsx')).toBeNull();
   });
 });
+
+describe('이메일 가입 사전 안내 (12-F)', async () => {
+  const { SIGNUP_EMAIL_NOTE } = await import('./form');
+
+  it('메일 제한과 Google 대안을 알리되 모두 가입된다고 단정하지 않아야 한다', () => {
+    expect(SIGNUP_EMAIL_NOTE).toContain('일부 이메일 주소');
+    expect(SIGNUP_EMAIL_NOTE).toContain('Google로 계속하기');
+    expect(SIGNUP_EMAIL_NOTE).not.toMatch(/누구나|모든/);
+  });
+});

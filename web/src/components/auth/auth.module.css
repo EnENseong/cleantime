@@ -191,3 +191,14 @@
   color: inherit;
   font-weight: 700;
 }
+
+/* 12-F: 이메일 가입 화면의 제한 안내(경고가 아닌 회색 안내 한 단락) */
+.signupNote {
+  margin: calc(-1 * var(--s1)) 0 var(--s4);
+  padding-left: var(--s2);
+  border-left: 3px solid var(--c-hair);
+  color: var(--c-mute);
+  font-size: 13px;
+  line-height: 1.55;
+  word-break: keep-all;
+}

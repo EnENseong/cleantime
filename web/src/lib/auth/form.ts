@@ -39,6 +39,13 @@ export function validateCredentials(rawEmail: unknown, rawPassword: unknown, mod
 }
 
 /** Supabase Auth 오류 코드 → 사용자에게 보여 줄 문구 (원인은 서버 로그에만) */
+/**
+ * 12-D·12-F: 기본 메일 발송(사용자 지정 SMTP 없음)은 일부 주소로만 확인 메일을 보낸다.
+ * 이메일 가입 화면에서만 미리 알린다. Google 가입이 모든 계정에서 된다고 단정하지 않는다
+ */
+export const SIGNUP_EMAIL_NOTE =
+  '지금은 일부 이메일 주소로만 가입 확인 메일을 보낼 수 있어요. 메일이 오지 않으면 위의 ‘Google로 계속하기’를 이용해 주세요.';
+
 export function authErrorMessage(code: string | undefined, mode: AuthMode): string {
   switch (code) {
     case 'invalid_credentials':
