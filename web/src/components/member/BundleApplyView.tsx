@@ -14,6 +14,7 @@ import { getBundleParts, getPack, resolveCatalogSource } from '@/lib/catalog/cat
 import type { PackDetail, PackSummary } from '@/lib/catalog/types';
 import { todayInSeoul, weekdayKo } from '@/lib/date';
 import { monthDay, pointsText, weekendShortcut } from '@/lib/member/apply';
+import { readBundleFill } from '@/lib/member/return-fill';
 import { getMyBalance, getMyPurchase } from '@/lib/member/purchases';
 import { listMySchedules } from '@/lib/member/schedules';
 import { createServerSupabase } from '@/lib/supabase/server';
@@ -27,10 +28,10 @@ type Param = string | string[] | undefined;
  * 묶음 U04 (회원). 구성·내 일정·구매·잔액을 요청마다 다시 읽어 ‘새로 추가 / 이미 있음’을 나눈다.
  * - 기기를 고르지 않았으면 U03으로 되돌려 고르게 한다.
  * - 미구매 · 전부 보유: ‘내 일정 보기’ (구매 버튼 없음, 0P)
- * - 미구매 · 일부/0개 보유: 구매 폼(전체 가격 2,500P)
+ * - 미구매 · 일부/0개 보유: 구매 폼(전체 가격은 DB 값, 11-3A부터 500P)
  * - 이미 구매: 저장된 결과 + ‘무료로 다시 적용’ 선택(reapply=1이면 0P 폼)
  */
-export async function BundleApplyView({ pack, deviceParam, reapplyParam }: { pack: PackDetail; deviceParam: Param; reapplyParam: Param }) {
+export async function BundleApplyView({ pack, deviceParam, reapplyParam, fillParam }: { pack: PackDetail; deviceParam: Param; reapplyParam: Param; fillParam?: Param }) {
   const device = parseDevice(deviceParam);
   if (!device) return <NeedDevice pack={pack} />;
 
@@ -86,6 +87,9 @@ export async function BundleApplyView({ pack, deviceParam, reapplyParam }: { pac
           {!bought && plan.newIds.length > 0 && plan.keptCount > 0 && (
             <p className={styles.hint}>이미 있는 일정이 있어도 묶음 가격은 {pointsText(pack.pricePoints)} 그대로예요. 대신 장보기·주말 순서는 세 루틴 전체로 받아요.</p>
           )}
+          {!bought && !reapply && Object.keys(readBundleFill(fillParam)).length > 0 && (
+            <p className={styles.hint} role="status">충전 전에 고른 날짜·주기를 불러왔어요. 가격과 잔액은 지금 기준으로 다시 확인했어요.</p>
+          )}
           {!bought && (
             <Link className={styles.cancel} href={bundleHref(pack.id, otherDevice(device))}>
               {DEVICE_LABELS[otherDevice(device)]}로 바꾸기
@@ -109,6 +113,8 @@ export async function BundleApplyView({ pack, deviceParam, reapplyParam }: { pac
             price={reapply ? 0 : pack.pricePoints}
             balance={reapply ? null : balance.data}
             cancelHref={bundleHref(pack.id, device)}
+            prefill={reapply ? undefined : readBundleFill(fillParam)}
+            returnHref={bundleApplyHref(pack.id, device)}
           />
         )}
       </section>

@@ -11,7 +11,7 @@ export default function ApplyPage({ params, searchParams }: PageProps<'/packs/[i
   return (
     <Suspense fallback={<main className={ui.main} aria-busy="true" />}>
       {Promise.all([params, searchParams]).then(([{ id }, sp]) => (
-        <ApplyView id={id} areasParam={sp.areas} deviceParam={sp.device} reapplyParam={sp.reapply} />
+        <ApplyView id={id} areasParam={sp.areas} deviceParam={sp.device} reapplyParam={sp.reapply} query={sp} />
       ))}
     </Suspense>
   );

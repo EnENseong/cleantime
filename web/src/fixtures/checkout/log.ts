@@ -14,7 +14,7 @@ export interface FixtureWorld {
   checks: number;
 }
 
-const INITIAL: FixtureWorld = { singlePrice: 500, bundlePrice: 2500, bundleNew: ['washer-drum', 'drain-deep'], checks: 0 };
+const INITIAL: FixtureWorld = { singlePrice: 500, bundlePrice: 500, bundleNew: ['washer-drum', 'drain-deep'], checks: 0 };
 
 const store = globalThis as unknown as { __checkoutCalls?: FixtureCall[]; __checkoutWorld?: FixtureWorld };
 

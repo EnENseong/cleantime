@@ -46,7 +46,10 @@ export interface Sale {
   soldAt: string;
   pricePoints: number;
   feePoints: number;
+  /** 판매 당시 기록한 제작자 몫(가격의 80%) */
   creatorPoints: number;
+  /** 11-3A: 실제로 제작자 지갑에 들어간 포인트. 개편 전 판매는 기록만 있어 0 */
+  creditedPoints: number;
 }
 
 export interface SalesSummary {
@@ -54,13 +57,21 @@ export interface SalesSummary {
   price: number;
   fee: number;
   earning: number;
+  /** 실제 지갑 적립 합계(earning과 다르면 개편 전 판매가 섞여 있다) */
+  credited: number;
 }
 
 /** 판매 목록을 합계로 (순수 함수) */
 export function summarizeSales(sales: readonly Sale[]): SalesSummary {
   return sales.reduce(
-    (sum, s) => ({ count: sum.count + 1, price: sum.price + s.pricePoints, fee: sum.fee + s.feePoints, earning: sum.earning + s.creatorPoints }),
-    { count: 0, price: 0, fee: 0, earning: 0 },
+    (sum, s) => ({
+      count: sum.count + 1,
+      price: sum.price + s.pricePoints,
+      fee: sum.fee + s.feePoints,
+      earning: sum.earning + s.creatorPoints,
+      credited: sum.credited + s.creditedPoints,
+    }),
+    { count: 0, price: 0, fee: 0, earning: 0, credited: 0 },
   );
 }
 
@@ -72,6 +83,8 @@ interface SaleRow {
   price_points: number;
   fee_points: number;
   creator_points: number;
+  /** 11-3A 마이그레이션 전 DB에는 없다(그때는 0으로 읽는다) */
+  credited_points?: number | null;
 }
 
 /** C04: 본인이 원 제작자인 판매, 최신순(DB가 정렬). 구매자 정보는 받지 않는다 */
@@ -87,6 +100,7 @@ export function listMySales(): Promise<QueryResult<Sale[]>> {
       pricePoints: r.price_points,
       feePoints: r.fee_points,
       creatorPoints: r.creator_points,
+      creditedPoints: r.credited_points ?? 0,
     }));
   });
 }
