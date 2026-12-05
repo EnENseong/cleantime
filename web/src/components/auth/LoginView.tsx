@@ -1,4 +1,6 @@
 import { getPack } from '@/lib/catalog/catalog';
+import Link from 'next/link';
+import { PRIVACY_PATH } from '@/lib/privacy';
 import { parseAreaParam } from '@/lib/catalog/selection';
 import { parseAuthMode } from '@/lib/auth/form';
 import { nextIntent, safeNextPath } from '@/lib/auth/redirect';
@@ -70,6 +72,9 @@ export async function LoginView({ next: rawNext, mode: rawMode, error }: { next:
             <AuthForm key={mode} mode={mode} next={next} />
           </div>
         </section>
+        <p className={styles.policy}>
+          {isSignup ? '가입하면' : '로그인하면'} <Link href={PRIVACY_PATH}>개인정보처리방침</Link>에 따라 정보를 처리해요.
+        </p>
       </div>
     </main>
   );

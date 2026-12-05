@@ -178,3 +178,16 @@
   flex: 1;
   border-top: 1px solid var(--c-hair);
 }
+
+/* 12-D: 개인정보처리방침 안내(카드 아래 한 줄) */
+.policy {
+  margin: var(--s3) 0 0;
+  color: var(--c-mute);
+  font-size: 13px;
+  text-align: center;
+}
+
+.policy a {
+  color: inherit;
+  font-weight: 700;
+}

@@ -51,7 +51,10 @@ export function authErrorMessage(code: string | undefined, mode: AuthMode): stri
     case 'weak_password':
       return `더 안전한 비밀번호를 써 주세요(${PASSWORD_MIN}자 이상, 흔한 비밀번호 제외).`;
     case 'over_email_send_rate_limit':
-      return '확인 메일을 너무 자주 보냈어요. 잠시 후 다시 시도해 주세요.';
+      return '확인 메일을 너무 자주 보냈어요. 잠시 후 다시 시도하거나 ‘Google로 계속하기’를 이용해 주세요.';
+    // 12-D: 기본 메일 발송(사용자 지정 SMTP 없음)은 프로젝트 팀원 주소로만 보낸다. 다시 시도해도 같으므로 다른 방법을 안내한다
+    case 'email_address_not_authorized':
+      return '지금은 이 주소로 가입 확인 메일을 보낼 수 없어요. ‘Google로 계속하기’로 가입해 주세요.';
     case 'over_request_rate_limit':
       return '요청이 많아요. 잠시 후 다시 시도해 주세요.';
     case 'email_address_invalid':

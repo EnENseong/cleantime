@@ -87,7 +87,11 @@ function DatePanel({ target, server, opened, now, anchor, onClose }: PanelProps)
 
   useLayoutEffect(() => {
     const el = dialog.current!;
+    // 12-D: 넓은 화면(absolute 팝오버)에서 showModal의 첫 초점이 페이지를 맨 위로 스크롤해,
+    // 누른 줄과 떨어진 곳에 창이 열렸다. 연 직후 원래 스크롤로 되돌린 다음 버튼 옆에 놓는다
+    const { scrollX, scrollY } = window;
     el.showModal();
+    if (window.scrollX !== scrollX || window.scrollY !== scrollY) window.scrollTo(scrollX, scrollY);
     place(el, anchor.current!);
     heading.current?.focus({ preventScroll: true });
     openedAt.current = performance.now();

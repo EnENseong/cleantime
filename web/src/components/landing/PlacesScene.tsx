@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { filterHref } from '@/lib/catalog/labels';
 import type { PackCategory } from '@/lib/catalog/types';
 import { CATALOG_HOME } from '@/lib/routes';
+import { PRIVACY_PATH } from '@/lib/privacy';
 import styles from './landing.module.css';
 
 /** 화장실이 아닌 곳: 전시관의 기존 분류 주소로 간다(세탁기 = 드럼·통돌이 모두) */
@@ -33,6 +34,11 @@ export function PlacesScene({ titleId }: { titleId: string }) {
           </ul>
         </nav>
         <p className={styles.fine}>욕실은 닦는 위치를 설명하는 그림이에요.</p>
+        <p className={styles.fine}>
+          <Link href={PRIVACY_PATH} className={styles.policyLink}>
+            개인정보처리방침
+          </Link>
+        </p>
       </div>
     </section>
   );

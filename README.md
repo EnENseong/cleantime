@@ -2,7 +2,8 @@
 
 > 세탁조, 침구, 배수구, 세면대 기둥 뒤처럼 "언제 닦았더라?" 싶은 청소를 루틴 팩으로 일정에 올려 두는 웹 서비스
 
-- 배포 주소: _배포 후 추가_
+- 배포 주소: https://cheongsottae.vercel.app
+- 개인정보처리방침: https://cheongsottae.vercel.app/privacy
 - 서버: Vercel(Next.js 서버 액션·라우트 핸들러, 서울 `icn1`) + Supabase(PostgreSQL·Auth·Storage, 서울 `ap-northeast-2`)
 - 실전웹서비스개발 기말 프로젝트 (2026)
 
@@ -229,12 +230,12 @@ npx supabase db query --remote -f supabase/tests/07-member-completions.sql
 
 | 대상 | 설정 |
 |---|---|
-| GitHub | 이 저장소. `main` = 운영 |
-| Vercel | Root Directory `web`, Framework Next.js, 환경변수 필수 2개(Production·Preview), 함수 지역 `icn1`(`web/vercel.json`) |
-| Supabase Auth | Site URL = 배포 주소, Redirect URLs에 `https://<배포 주소>/**` 추가(로컬 주소 유지) |
+| GitHub | 이 저장소. `main` = 운영 배포 |
+| Vercel | 프로젝트 `cleantime`, Root Directory `web`, Next.js, Node 24, 환경변수 필수 2개(Production·Preview), 함수 지역 `icn1`(`web/vercel.json`), 운영 주소 `cheongsottae.vercel.app`(미리보기 배포는 Vercel 로그인 보호) |
+| Supabase Auth | Site URL = `https://cheongsottae.vercel.app`, Redirect URLs에 `https://cheongsottae.vercel.app/**`(로컬 주소 유지) |
 | Google OAuth | 승인된 리디렉션 URI는 Supabase의 `https://<project>.supabase.co/auth/v1/callback` 그대로 |
 
-배포 뒤 작업 흐름: 기능 브랜치 → PR → Vercel 미리보기 확인 → `main`에 병합하면 자동 배포. 미리보기 배포도 같은 Supabase를 쓰므로 DB 마이그레이션은 앱보다 먼저, 이전 앱과도 호환되게 적용한다(`supabase db push --dry-run`으로 먼저 확인).
+배포 뒤 작업 흐름: 기능 브랜치 → PR → Vercel 미리보기 확인 → `main`에 병합하면 자동 배포(`main` 직접 push는 하지 않는다). 미리보기 배포도 같은 Supabase를 쓰므로 DB 마이그레이션은 앱보다 먼저, 이전 앱과도 호환되게 적용한다(`supabase db push --dry-run`으로 먼저 확인).
 
 ## 현재 범위와 남은 일
 
@@ -245,6 +246,6 @@ npx supabase db query --remote -f supabase/tests/07-member-completions.sql
 - 비밀번호 재설정, 이메일 변경 화면 없음
 - 알림(푸시·메일) 없음 — 다음 청소일은 앱을 열어야 보인다
 - 준비물 구매처는 외부 링크만, 제휴·가격 비교 없음
-- 회원 가입 메일은 Supabase 기본 발송을 쓴다(외부 SMTP 미연결)
+- 회원 가입 확인 메일은 Supabase 기본 발송을 쓴다(외부 SMTP 미연결). 기본 발송은 프로젝트 팀원 주소로만 가므로 외부 이메일 가입은 SMTP 연결 전까지 제한된다
 - 달력에서 끌어서 날짜 옮기기, 포인트 체계 개편은 다음 단계
 - 실기기·Safari·스크린 리더(VoiceOver) 검증은 아직 하지 않았다

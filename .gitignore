@@ -44,3 +44,6 @@ coverage/
 
 # 앱에서 쓰지 않는 AI 생성 예시 사진(11-2A 이전 랜딩)
 /web/src/assets/landing-sink.jpg
+
+# Vercel 로컬 연결 정보
+.vercel/

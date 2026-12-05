@@ -819,3 +819,16 @@ li:last-child > .row {
     animation: none !important;
   }
 }
+
+/* 12-D: 마지막 장면 아래 개인정보처리방침(작은 밑줄 링크, 다른 장소 행 규칙을 덮는다) */
+.places .policyLink {
+  display: inline;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.places .policyLink:hover {
+  color: var(--c-accent);
+}
