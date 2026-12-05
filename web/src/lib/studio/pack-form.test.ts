@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   emptyForm,
+  errorFieldLabels,
+  imageProblem,
+  isDirty,
+  priceModeOf,
   errorsFromMissing,
   firstFormError,
   moveItem,
@@ -95,5 +99,30 @@ describe('moveItem', () => {
     expect(moveItem(list, 0, 1)).toEqual(['b', 'a', 'c']);
     expect(moveItem(list, 0, -1)).toEqual(list);
     expect(list).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('12-J 작성 화면 도움', () => {
+  it('이미지는 JPG·PNG·WEBP 2MB까지, 고른 즉시 같은 규칙으로 거른다', () => {
+    expect(imageProblem({ type: 'image/png', size: 2 * 1024 * 1024 })).toBeNull();
+    expect(imageProblem({ type: 'image/gif', size: 10 })).toMatch('JPG·PNG·WEBP');
+    expect(imageProblem({ type: 'image/jpeg', size: 3.4 * 1024 * 1024 })).toMatch('3.4MB');
+  });
+
+  it('가격 방식: 빈 값은 미선택, 0은 무료, 그 밖은 포인트', () => {
+    expect(priceModeOf('')).toBe('');
+    expect(priceModeOf(' 0 ')).toBe('free');
+    expect(priceModeOf('500')).toBe('paid');
+  });
+
+  it('채울 곳 이름은 화면 순서대로', () => {
+    expect(errorFieldLabels({ sourceNote: 'x', summary: 'y', supplies: 'z' })).toEqual(['소개', '준비물', '출처']);
+    expect(errorFieldLabels(undefined)).toEqual([]);
+  });
+
+  it('앞뒤 공백·빈 줄만 다르면 바뀌지 않은 것으로 본다', () => {
+    const saved = { ...emptyForm(), title: '창틀' };
+    expect(isDirty(saved, { ...saved, title: '창틀 ', steps: ['', ''] })).toBe(false);
+    expect(isDirty(saved, { ...saved, summary: '새 소개' })).toBe(true);
   });
 });

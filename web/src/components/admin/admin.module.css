@@ -1,0 +1,339 @@
+/* 12-J 운영자 팩 심사 M01·M02. 토큰은 globals.css, 줄·라벨 문법은 제작 공간(studio.module.css)과 같다 */
+
+/* M01 목록 */
+.list {
+  display: grid;
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: var(--s3) var(--s4);
+  align-items: center;
+  padding: var(--s3);
+  background: var(--c-label);
+  border: var(--line-box);
+  border-radius: var(--r-row);
+  color: var(--c-ink);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--c-sub);
+  }
+}
+
+.row:active {
+  background: var(--c-press);
+}
+
+/* 대표 이미지 자리: 4:3, 없으면 분류 이름을 점선 칸에 */
+.thumb {
+  width: 96px;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--c-hair);
+  background: var(--c-sub);
+}
+
+.thumb[data-empty='true'] {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--c-dash);
+  color: var(--c-mute);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.rowMain {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowTitle {
+  font-weight: 700;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.rowFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: center;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.rowReason {
+  font-size: 13px;
+  color: var(--c-overdue);
+  overflow-wrap: anywhere;
+}
+
+/* 가격표: 무료는 흰 바탕, 유료는 노랑 (전시관 가격 배지와 같은 의미) */
+.price {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1.5px solid var(--c-ink);
+  border-radius: 6px;
+  background: var(--c-label);
+  font-weight: 700;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.price[data-paid='true'] {
+  background: var(--c-accent);
+}
+
+.go {
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+@media (max-width: 599px) {
+  .row {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .thumb {
+    width: 72px;
+  }
+  .go {
+    display: none;
+  }
+}
+
+.empty {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+  padding: var(--s5);
+}
+
+.empty h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.empty p {
+  margin: 0;
+  word-break: keep-all;
+}
+
+.archive {
+  margin-top: var(--s6);
+  font-size: 14px;
+}
+
+.archive a {
+  color: var(--c-mute);
+}
+
+/* M02 머리: 이미지 | 이름·사실 */
+.summary {
+  display: grid;
+  gap: var(--s4);
+}
+
+@media (min-width: 720px) {
+  .summary {
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.summaryText {
+  display: grid;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.summaryText h1 {
+  margin: 0;
+}
+
+.hero {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--r-row);
+  border: 1px solid var(--c-hair);
+}
+
+.hero[data-empty='true'] {
+  display: grid;
+  place-items: center;
+  background: var(--c-sub);
+  border: 1px dashed var(--c-dash);
+  color: var(--c-mute);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.history {
+  margin-top: var(--s4);
+  padding: var(--s3) var(--s4);
+  background: var(--c-label);
+  border: 1px solid var(--c-hair);
+  border-left: 6px solid var(--c-overdue);
+  border-radius: var(--r-row);
+}
+
+.history h2 {
+  margin: 0 0 var(--s2);
+  font-size: 15px;
+}
+
+.history ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--s2);
+}
+
+.history li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+
+/* M02 결정: 승인 칸 | 반려 칸 */
+.decide {
+  margin-top: var(--s6);
+  padding-top: var(--s5);
+  border-top: var(--line-strong);
+}
+
+.decideTitle {
+  margin: 0 0 var(--s4);
+  font: 400 24px/1.2 var(--f-display);
+}
+
+.decideGrid {
+  display: grid;
+  gap: var(--s4);
+  align-items: start;
+}
+
+@media (min-width: 840px) {
+  .decideGrid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.panel {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s4);
+  background: var(--c-label);
+  border: var(--line-box);
+  border-radius: var(--r-panel);
+}
+
+.panel h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: 18px;
+}
+
+/* 승인 칸은 초록 띠, 반려 칸은 빨간 띠 — 색만이 아니라 제목·버튼 문구로도 구분 */
+.panel[data-kind='approve'] {
+  border-top: 8px solid var(--c-done);
+}
+
+.panel[data-kind='reject'] {
+  border-top: 8px solid var(--c-overdue);
+}
+
+.group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.group legend {
+  padding: 0;
+  margin-bottom: var(--s1);
+  font-weight: 700;
+}
+
+.check {
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+  min-height: 40px;
+  word-break: keep-all;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s5);
+}
+
+.confirm {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4);
+  border: var(--line-box);
+  border-radius: var(--r-row);
+  background: var(--c-done-bg);
+}
+
+.confirm p {
+  margin: 0;
+  word-break: keep-all;
+}
+
+.confirmTitle {
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.confirmButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  justify-content: flex-end;
+}
+
+.panel > button[type='submit'] {
+  justify-self: start;
+}
+
+.panel .rejectButton {
+  justify-self: start;
+  min-height: 48px;
+  padding: 0 var(--s5);
+  border-color: var(--c-overdue);
+  color: var(--c-overdue);
+  font-weight: 700;
+}

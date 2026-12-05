@@ -34,9 +34,9 @@ export interface EditorState {
   seq?: number;
 }
 
-const LOCKED = '이미 전시 신청한 팩이라 더는 바꿀 수 없어요. 신청 내역에서 제출한 내용을 확인해 주세요.';
+const LOCKED = '이미 심사를 요청한 팩이라 더는 바꿀 수 없어요. 요청 내역에서 제출한 내용을 확인해 주세요.';
 const NOT_CREATOR = '제작자 계정으로 로그인해야 저장할 수 있어요. 다시 로그인해 주세요.';
-const TERMS = '제작자 약관에 먼저 동의해 주세요. 내 팩 화면을 다시 열면 동의 안내가 나와요. 작성 중인 내용은 저장되지 않았어요.';
+const TERMS = '제작자 약관에 먼저 동의해 주세요. 제작 공간을 다시 열면 동의 안내가 나와요. 작성 중인 내용은 저장되지 않았어요.';
 const FAILED = '저장하지 못했어요. 이전에 저장한 초안은 그대로예요. 잠시 후 다시 눌러 주세요.';
 
 const nowKst = () => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
@@ -60,7 +60,7 @@ async function needsTerms(userId: string): Promise<boolean> {
 }
 
 /**
- * C02 ‘임시 저장’ / ‘전시 신청’. 역할·소유자·상태는 DB 함수가 다시 확인한다.
+ * C02 ‘임시 저장’ / ‘심사 요청’. 역할·소유자·상태는 DB 함수가 다시 확인한다.
  * 신청이 받아들여지면(처음이든 이미 심사 중이든) C03으로 이동한다.
  */
 export async function packEditorAction(_prev: EditorState, formData: FormData): Promise<EditorState> {
@@ -82,7 +82,7 @@ export async function packEditorAction(_prev: EditorState, formData: FormData): 
   }
 
   const submitted = await submitMyPack(form.id, payload);
-  if (!submitted.ok) return { formError: '신청하지 못했어요. 이전에 저장한 초안은 그대로예요. 잠시 후 다시 눌러 주세요.', seq };
+  if (!submitted.ok) return { formError: '심사를 요청하지 못했어요. 이전에 저장한 내용은 그대로예요. 잠시 후 다시 눌러 주세요.', seq };
   const out = submitted.data;
   if (out.status === 'invalid') return { errors: errorsFromMissing(out.missing), seq };
   if (out.status === 'locked') return { locked: true, formError: LOCKED, seq };
