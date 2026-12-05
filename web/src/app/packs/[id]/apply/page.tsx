@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
+import { NO_INDEX } from '@/lib/site';
 import { Suspense } from 'react';
 import { ApplyView } from '@/components/member/ApplyView';
 import ui from '@/components/ui.module.css';
 
-export const metadata: Metadata = { title: '일정 등록' };
+export const metadata: Metadata = { title: '일정 등록', robots: NO_INDEX };
 
 /** U04 일정 등록 (회원 전용, proxy가 비회원을 로그인으로 보낸다) */
 export default function ApplyPage({ params, searchParams }: PageProps<'/packs/[id]/apply'>) {

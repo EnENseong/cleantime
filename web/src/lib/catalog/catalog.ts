@@ -1,7 +1,7 @@
 import { toPackDetail, toPackNames, toPackSummary, type PackNames } from './rows';
 import { seedFreePackRow, seedFreePackRows } from './seed-source';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { fetchBundleParts, fetchPackNameRows, fetchPackRow, fetchPackRows, publicClient, signPackImage, type SupabaseConfig } from './supabase-source';
+import { fetchBundleParts, fetchPackNameRows, fetchPackRow, fetchPackRows, fetchPackSummaryRow, publicClient, signPackImage, type SupabaseConfig } from './supabase-source';
 import { parseDevice, type BundleItem, type BundleStep } from './bundle';
 import type { PackDetail, PackSummary } from './types';
 
@@ -78,6 +78,21 @@ export function getPack(
     const pack = toPackDetail(row);
     const imageUrl = client && pack.imagePath ? await signPackImage(client, pack.imagePath) : null;
     return { ...pack, imageUrl };
+  });
+}
+
+/**
+ * 12-G-2 공유·검색용 팩 요약. 세션 없이 공개 키로만 읽으므로 구매 여부와 상관없이 누구에게나 같은 값이다.
+ * 공개되지 않았거나 없는 팩이면 data가 null.
+ */
+export function getPackShareSummary(
+  id: string,
+  source: CatalogSource = resolveCatalogSource(),
+): Promise<CatalogResult<PackSummary | null>> {
+  return run(source, async () => {
+    if (!PACK_ID.test(id) || source.kind === 'seed-empty') return null;
+    const row = source.supabase ? await fetchPackSummaryRow(publicClient(source.supabase), id) : seedFreePackRow(id);
+    return row ? toPackSummary(row) : null;
   });
 }
 

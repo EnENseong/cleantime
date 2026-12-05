@@ -27,14 +27,14 @@
   letter-spacing: 0.02em;
 }
 
+/* 12-G-2: 탭 아이콘·공유 이미지와 같은 먼지 심볼(16 격자 작은 형태) */
 .brand::before {
   content: '';
   display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 7px;
-  border-radius: 50%;
-  background: var(--c-accent);
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  background: url('/brand/symbol-small.svg') 0 0 / 100% 100% no-repeat;
 }
 
 .nav {

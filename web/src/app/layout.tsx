@@ -1,10 +1,11 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
 import { Black_Han_Sans, IBM_Plex_Sans_KR } from 'next/font/google';
 import { AppHeader } from '@/components/AppHeader';
 import { DemoPanel } from '@/components/demo/DemoPanel';
 import { ScheduleProvider } from '@/state/ScheduleProvider';
 import { REVIEW_TOOLS_VISIBLE } from '@/lib/review-tools';
+import { SHARE_DESCRIPTION, SHARE_TITLE, SITE_NAME, TITLE_TEMPLATE, shareCard, siteOrigin } from '@/lib/site';
 import './globals.css';
 
 // 한글 글리프는 unicode-range로 필요할 때 받으므로 latin만 미리 불러온다
@@ -25,10 +26,19 @@ const plexSansKr = IBM_Plex_Sans_KR({
   variable: '--font-plex-kr',
 });
 
+// 12-G-2: 모든 화면의 기본 공유 정보. 공개 화면은 각 페이지가 canonical·og:url을 따로 정한다
+// (여기에 url·canonical을 두면 모든 하위 화면이 첫 화면 주소를 물려받는다)
 export const metadata: Metadata = {
-  title: { default: '청소때', template: '%s · 청소때' },
-  description: '잊기 쉬운 청소를 제때, 필요한 용품과 함께.',
+  metadataBase: new URL(siteOrigin()),
+  title: { default: SHARE_TITLE, template: TITLE_TEMPLATE },
+  description: SHARE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  appleWebApp: { title: SITE_NAME },
+  ...shareCard(SHARE_TITLE, SHARE_DESCRIPTION),
 };
+
+// 휴대폰 주소창 색 = 머리 막대 잉크색
+export const viewport: Viewport = { themeColor: '#141614' };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
