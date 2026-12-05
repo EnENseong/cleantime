@@ -23,11 +23,11 @@ on conflict (id) do update set name = excluded.name, purpose = excluded.purpose,
   shop_url = excluded.shop_url, shop_label = excluded.shop_label;
 
 insert into public.packs (id, title, summary, category, condition_label, price_points, cycle_days, status, sort_order, source_note, is_demo_content) values
-  ('bathroom-corners', '화장실 구석 청소', '변기 뒤, 세면대 기둥 뒤, 수전 주변처럼 우리 집에 있는 곳만 골라 준비물과 방법을 확인해요.', 'bathroom', '집에 있는 부위 중 직접 선택', 0, null, 'approved', 1, '청소때 기본 가이드 · 제조사 공식 안내로 확인한 출처는 없어요. 세정제의 양·기다리는 시간·쓸 수 있는 표면은 각 제품 표시사항을 따르세요.', true),
-  ('washer-drum', '드럼 세탁조·고무패킹 관리', '세탁조 청소 코스를 돌리고, 도는 동안 고무패킹 주름까지 닦는 드럼 세탁기 한 달 기본 관리예요. 제조사와 상관없이 쓸 수 있게 코스 이름은 설명서를 따르도록 안내해요.', 'washer', '드럼 세탁기 · 세탁조 청소 포함', 0, 30, 'approved', 2, 'LG전자 고객지원 「[LG 드럼세탁기 청소] 세탁기 관리 방법을 알고 싶어요」(2026.05.29) 기준 — 통살균 월 1~2회, 고무패킹 월 1회, 산소계 클리너 권장. 코스 이름·클리너 넣는 곳은 제조사·모델마다 달라 사용설명서를 확인하세요. https://www.lge.co.kr/support/solutions-1436232784400', true),
+  ('bathroom-corners', '화장실 구석 청소', '변기 뒤, 세면대 기둥 뒤, 수전 주변처럼 우리 집에 있는 곳만 골라 준비물과 방법을 확인해요.', 'bathroom', '집에 있는 부위 중 직접 선택', 0, null, 'approved', 1, '청소때 자체 작성 가이드예요. 사용하는 세정제의 표시사항(양·기다리는 시간·쓸 수 있는 표면)과 수전 도금·유리·대리석 같은 소재별 관리 방법을 먼저 확인해 주세요.', true),
+  ('washer-drum', '드럼 세탁조·고무패킹 관리', '세탁조부터 고무패킹 안쪽까지, 한 달에 한 번 챙기는 드럼 세탁기 기본 관리예요.', 'washer', '드럼 세탁기 · 세탁조 청소 포함', 0, 30, 'approved', 2, 'LG전자 고객지원 「[LG 드럼세탁기 청소] 세탁기 관리 방법을 알고 싶어요」(2026.05.29) 기준 — 통살균 월 1~2회, 고무패킹 월 1회, 산소계 클리너 권장. 코스 이름·클리너 넣는 곳은 제조사·모델마다 달라 사용설명서를 확인하세요. https://www.lge.co.kr/support/solutions-1436232784400', true),
   ('washer-top', '통돌이 세탁조 관리', '통돌이 세탁기의 세탁조를 한 달에 한 번 통세척해요. 통세척 코스가 없는 모델의 불림 방법도 함께 안내해요.', 'washer', '통돌이(일반) 세탁기', 0, 30, 'approved', 3, 'LG전자 고객지원 「[LG 통돌이 세탁기 청소] 통세척/통살균 하는 방법을 알고 싶어요」(2026.12.04) 기준 — 월 1회 통세척, 코스가 없는 모델의 불림 방법, 산소계 클리너 권장. 다른 제조사는 사용설명서를 확인하세요. https://www.lge.co.kr/support/solutions-1430889036106', true),
-  ('bedding-long', '이불·베개 장기 관리', '자주 빨지 않는 이불과 베개를 석 달에 한 번 챙겨 빨아요. 세탁 방법은 각 제품의 세탁 라벨을 따라요.', 'bedding', '물세탁할 수 있는 이불·베개', 0, 90, 'approved', 4, '청소때 기본 가이드 · 세탁 방법은 각 이불·베개의 세탁 라벨(취급 표시)을 기준으로 해요. 90일 주기는 청소때가 정한 기본값이고, 제조사 공식 근거로 확인하지 않았어요.', true),
-  ('drain-deep', '배수구 심층 세척', '주방 싱크대 거름망과 배수구 입구의 찌꺼기·냄새를 한 달에 한 번 정리해요.', 'drain', '주방 싱크대 배수구', 0, 30, 'approved', 5, '청소때 기본 가이드 · 제조사 공식 안내로 확인한 출처는 없어요. 세정제의 양·시간·쓸 수 있는 배관은 제품 표시사항을 따르세요.', true),
+  ('bedding-long', '이불·베개 장기 관리', '자주 빨지 않는 이불과 베개를 석 달에 한 번 챙겨 빨아요. 세탁 방법은 각 제품의 세탁 라벨을 따라요.', 'bedding', '물세탁할 수 있는 이불·베개', 0, 90, 'approved', 4, '청소때 자체 작성 가이드예요. 이불·베개의 세탁 라벨(취급 표시)과 충전재별 관리 방법을 먼저 확인해 주세요. 90일 주기는 청소때가 제안하는 기본값이에요.', true),
+  ('drain-deep', '배수구 심층 세척', '주방 싱크대 거름망과 배수구 입구의 찌꺼기·냄새를 한 달에 한 번 정리해요.', 'drain', '주방 싱크대 배수구', 0, 30, 'approved', 5, '청소때 자체 작성 가이드예요. 사용하는 배수구 세정제의 표시사항(양·기다리는 시간·쓸 수 있는 배관 재질)을 먼저 확인해 주세요.', true),
   ('window-frame', '창틀 먼지 청소', '후속 콘텐츠 후보 (초안)', 'drain', '공통', 0, 30, 'draft', 9, '초안', true)
 on conflict (id) do update set title = excluded.title, summary = excluded.summary, category = excluded.category,
   condition_label = excluded.condition_label, price_points = excluded.price_points, cycle_days = excluded.cycle_days,
