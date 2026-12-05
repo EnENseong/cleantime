@@ -39,6 +39,11 @@ do $$ begin
 end $$;
 
 
+-- 11-3A부터 가입 때 500P(signup_bonus)가 지급된다. 이 시험은 개편 전처럼 시험 사용자를 0P에서 시작한다
+-- (가입 보상 자체는 11-3a-points.sql이 본다. 개편 전 DB에서는 지울 행이 없어 결과가 같다)
+delete from public.point_ledger where kind = 'signup_bonus' and user_id::text like '00000000-0000-4000-8000-%';
+update public.member_wallets set balance = 0 where user_id::text like '00000000-0000-4000-8000-%';
+
 create function pg_temp.as_user(u text) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);
@@ -409,8 +414,8 @@ insert into r (name, ok, detail) select '다른 제작자 D: my_sales 0건', cou
 reset role;
 insert into r (name, ok, detail)
 select case when b.id is null then '운영 묶음 미공개(적용 전 단계): 검사 생략'
-            else '운영 묶음: 2,500P·제작자 계정 정산·구성 4(드럼·통돌이·침구·배수구)·작업 8' end,
-  b.id is null or (b.price_points = 2500 and exists (select 1 from public.profiles pr where pr.id = b.creator_id and pr.role = 'creator') and b.status = 'approved'
+            else '운영 묶음: 2,500P(11-3A 가격 변경 뒤 500P)·제작자 계정 정산·구성 4(드럼·통돌이·침구·배수구)·작업 8' end,
+  b.id is null or (b.price_points in (2500, 500) and exists (select 1 from public.profiles pr where pr.id = b.creator_id and pr.role = 'creator') and b.status = 'approved'
     and (select count(*) from public.pack_bundle_items where bundle_id = b.id) = 4
     and (select count(*) from public.pack_bundle_steps where bundle_id = b.id) = 8),
   coalesce(b.price_points::text, '없음')

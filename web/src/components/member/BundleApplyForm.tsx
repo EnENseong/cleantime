@@ -15,6 +15,7 @@ import { BlockImplicitSubmit, ConfirmPanel, DayNotice, LostCheck } from './check
 import { useSeoulToday } from './useSeoulToday';
 import ui from '../ui.module.css';
 import { useHydrated } from '../useHydrated';
+import { bundleFillParam, chargeHref, withQuery } from '@/lib/member/return-fill';
 import { CycleField, DueField } from './ApplyForm';
 import styles from './apply.module.css';
 
@@ -46,6 +47,10 @@ export interface BundleFormProps {
   action?: BundleAction;
   /** 응답을 받지 못했을 때 처리 여부 조회(기본은 실제 서버 액션, 읽기만) */
   checkAction?: (input: CheckoutCheckInput) => Promise<CheckoutStatus>;
+  /** 11-3B: 충전하고 돌아왔을 때 주소에 실려 온 루틴별 입력 */
+  prefill?: BundleValues;
+  /** 충전 뒤 돌아올 이 화면 주소(입력값은 링크를 만들 때 붙인다) */
+  returnHref?: string;
 }
 
 export type BundleAction = (prev: BundleState, formData: FormData) => Promise<BundleState>;
@@ -72,7 +77,9 @@ const dayLabel = (d: string) => (isISODate(d) ? `${monthDay(d)} (${weekdayKo(d)}
 export function BundleApplyForm(props: BundleFormProps) {
   const { packId, title, device, mode, rows, newIds, today, price, cancelHref } = props;
   const initial: BundleState = {
-    values: Object.fromEntries(rows.map((r) => [r.id, { firstDue: today, cycle: r.defaultCycle ? String(r.defaultCycle) : '' }])),
+    values: Object.fromEntries(
+      rows.map((r) => [r.id, props.prefill?.[r.id] ?? { firstDue: today, cycle: r.defaultCycle ? String(r.defaultCycle) : '' }]),
+    ),
   };
   const run = props.action ?? bundleApplyAction;
   const [state, action, pending] = useActionState((prev: BundleState, data: FormData) => submit(run, prev, data), initial);
@@ -275,7 +282,7 @@ export function BundleApplyForm(props: BundleFormProps) {
         </section>
         {short && (
           <p className={styles.formError} role="alert">
-            {pointsText(price)}가 필요해요. 지금 {pointsText(balance ?? 0)}라 {pointsText(price - (balance ?? 0))}가 부족해서 구매할 수 없어요. 포인트 충전은 제공하지 않아요.
+            {pointsText(price)}가 필요해요. 지금 {pointsText(balance ?? 0)}라 {pointsText(price - (balance ?? 0))}가 부족해요. 충전하고 돌아오면 입력한 날짜·주기가 그대로 남아 있어요.{' '}
           </p>
         )}
 
@@ -289,6 +296,11 @@ export function BundleApplyForm(props: BundleFormProps) {
               : '구매한 묶음 · 무료로 다시 적용 · 0P, 잔액 그대로'}
           </p>
           <div className={styles.actions}>
+            {short && props.returnHref && (
+              <Link className={ui.button} href={chargeHref(withQuery(props.returnHref, { fill: bundleFillParam(values, newIds) }), price - (balance ?? 0))}>
+                {pointsText(price - (balance ?? 0))} 충전하러 가기
+              </Link>
+            )}
             {mode === 'buy' ? (
               <button type="button" className={`${ui.button} ${styles.submit}`} onClick={reviewPurchase} disabled={short || !ready}>
                 구매 내용 확인

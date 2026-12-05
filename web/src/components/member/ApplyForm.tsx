@@ -5,7 +5,7 @@ import { unstable_rethrow } from 'next/navigation';
 import { startTransition, useActionState, useEffect, useId, useReducer, useRef, useState, type RefObject } from 'react';
 import { applyScheduleAction, type ApplyState } from '@/app/packs/[id]/apply/actions';
 import { diffDays, isISODate, weekdayKo, type ISODate } from '@/lib/date';
-import { applyValuesFrom, CYCLE_MAX, CYCLE_MIN, dateBounds, fieldErrors, firstErrorField, fullDate, monthDay, pointsText, type ApplyErrors } from '@/lib/member/apply';
+import { applyHref as applyPath, applyValuesFrom, CYCLE_MAX, CYCLE_MIN, dateBounds, fieldErrors, firstErrorField, fullDate, monthDay, pointsText, type ApplyErrors } from '@/lib/member/apply';
 import { calcHint, calcPending, dayText, daysFor, dueChoice, dueReducer, initialDue, liveProblems, modeLabel, overdueDays, validCycle, type DueChoice, type DueDays } from '@/lib/member/due-plan';
 import { checkCheckoutAction } from '@/app/packs/[id]/apply/check-actions';
 import type { CheckoutCheckInput, CheckoutStatus } from '@/lib/member/checkout-status';
@@ -13,6 +13,7 @@ import { BlockImplicitSubmit, ConfirmPanel, DayNotice, LostCheck } from './check
 import { useSeoulToday } from './useSeoulToday';
 import ui from '../ui.module.css';
 import { useHydrated } from '../useHydrated';
+import { chargeHref, singleFillQuery, withQuery, type SingleFill } from '@/lib/member/return-fill';
 import styles from './apply.module.css';
 
 export interface ApplyFormProps {
@@ -36,6 +37,8 @@ export interface ApplyFormProps {
   action?: ApplyAction;
   /** 응답을 받지 못했을 때 처리 여부 조회(기본은 실제 서버 액션, 읽기만) */
   checkAction?: (input: CheckoutCheckInput) => Promise<CheckoutStatus>;
+  /** 11-3B: 충전하고 돌아왔을 때 주소에 실려 온 입력(다시 검증·다시 확정해야 저장) */
+  prefill?: SingleFill | null;
 }
 
 export type ApplyAction = (prev: ApplyState, formData: FormData) => Promise<ApplyState>;
@@ -77,7 +80,11 @@ function choiceOf(value: string, today: ISODate, weekend: ISODate): DueChoice {
  */
 export function ApplyForm(props: ApplyFormProps) {
   const { packId, areaIds, today, defaultCycle, price } = props;
-  const initial: ApplyState = { values: { firstDue: today, cycle: defaultCycle ? String(defaultCycle) : '', lastDone: '' } };
+  const initial: ApplyState = {
+    values: props.prefill
+      ? { ...props.prefill, dueTouched: '1' }
+      : { firstDue: today, cycle: defaultCycle ? String(defaultCycle) : '', lastDone: '' },
+  };
   const run = props.action ?? applyScheduleAction;
   const [state, action, pending] = useActionState((prev: ApplyState, data: FormData) => submitApply(run, prev, data), initial);
   const ready = useHydrated();
@@ -132,7 +139,7 @@ export function ApplyForm(props: ApplyFormProps) {
         {...props}
         balance={balance}
         state={state}
-        restored={state !== initial && JSON.stringify(state) !== JSON.stringify(initial)}
+        restored={Boolean(props.prefill) || (state !== initial && JSON.stringify(state) !== JSON.stringify(initial))}
         control={{ pending, ready, short, formRef, execute }}
       />
     </form>
@@ -151,6 +158,8 @@ interface Control {
 }
 
 function ApplyFields({
+  packId,
+  areaIds,
   title,
   conditionLabel,
   today,
@@ -300,10 +309,21 @@ function ApplyFields({
         </section>
         {control.short && (
           <p className={styles.formError} role="alert">
-            {pointsText(price)}가 필요해요. 지금 {pointsText(balance ?? 0)}라 {pointsText(price - (balance ?? 0))}가 부족해서 구매할 수 없어요. 포인트 충전은 제공하지 않아요.
+            {pointsText(price)}가 필요해요. 지금 {pointsText(balance ?? 0)}라 {pointsText(price - (balance ?? 0))}가 부족해요. 충전하고 돌아오면 입력한 날짜·주기가 그대로 남아 있어요.
           </p>
         )}
         <div className={styles.actions}>
+          {control.short && (
+            <Link
+              className={ui.button}
+              href={chargeHref(
+                withQuery(applyPath(packId, areaIds), singleFillQuery({ firstDue, cycle, lastDone, dueMode: due.mode })),
+                price - (balance ?? 0),
+              )}
+            >
+              {pointsText(price - (balance ?? 0))} 충전하러 가기
+            </Link>
+          )}
           {paid ? (
             <button type="button" className={`${ui.button} ${styles.submit}`} onClick={review} disabled={control.short || !control.ready}>
               구매 내용 확인

@@ -39,6 +39,11 @@ do $$ begin
 end $$;
 
 
+-- 11-3A부터 가입 때 500P(signup_bonus)가 지급된다. 이 시험은 개편 전처럼 시험 사용자를 0P에서 시작한다
+-- (가입 보상 자체는 11-3a-points.sql이 본다. 개편 전 DB에서는 지울 행이 없어 결과가 같다)
+delete from public.point_ledger where kind = 'signup_bonus' and user_id::text like '00000000-0000-4000-8000-%';
+update public.member_wallets set balance = 0 where user_id::text like '00000000-0000-4000-8000-%';
+
 create function pg_temp.as_user(u text) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);

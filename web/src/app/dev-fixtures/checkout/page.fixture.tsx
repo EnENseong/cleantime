@@ -7,6 +7,7 @@ import { fixtureApply, fixtureBundle, fixtureCheck } from '@/fixtures/checkout/a
 import { world } from '@/fixtures/checkout/log';
 import { todayInSeoul } from '@/lib/date';
 import { weekendShortcut } from '@/lib/member/apply';
+import { readSingleFill } from '@/lib/member/return-fill';
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
 
@@ -17,12 +18,12 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 export default function CheckoutFixture({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return (
     <main className={ui.main}>
-      <Suspense>{searchParams.then((sp) => <Fixture form={one(sp.form) || 'free'} scenario={one(sp.case) || 'ok'} />)}</Suspense>
+      <Suspense>{searchParams.then((sp) => <Fixture form={one(sp.form) || 'free'} scenario={one(sp.case) || 'ok'} sp={sp} />)}</Suspense>
     </main>
   );
 }
 
-async function Fixture({ form, scenario }: { form: string; scenario: string }) {
+async function Fixture({ form, scenario, sp }: { form: string; scenario: string; sp: Record<string, string | string[] | undefined> }) {
   await connection();
   const today = todayInSeoul();
   const weekend = weekendShortcut(today);
@@ -39,6 +40,7 @@ async function Fixture({ form, scenario }: { form: string; scenario: string }) {
         cancelHref={cancelHref}
         price={world().singlePrice}
         balance={3000}
+        prefill={readSingleFill(sp)}
         action={fixtureApply.bind(null, scenario)}
         checkAction={fixtureCheck.bind(null, scenario)}
       />

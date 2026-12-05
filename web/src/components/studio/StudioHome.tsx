@@ -20,7 +20,7 @@ export async function StudioHome() {
         <h1 className={ui.h1}>내 팩</h1>
         <div className={styles.headActions}>
           <Link href="/studio/sales" className={`${styles.tool} ${styles.secondary} ${styles.linkButton}`}>
-            판매 내역
+            판매·적립
           </Link>
           <Link href="/studio/packs/edit" className={ui.button}>
             새 팩 작성

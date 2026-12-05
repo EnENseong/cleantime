@@ -3,8 +3,10 @@ import Link from 'next/link';
 import { PRIVACY_PATH } from '@/lib/privacy';
 import { signOutAction } from '@/app/account/actions';
 import { loginHref } from '@/lib/auth/redirect';
-import { pointsText } from '@/lib/member/apply';
 import { getMyBalance } from '@/lib/member/purchases';
+import { CHARGE_PATH, WALLET_PATH } from '@/lib/member/return-fill';
+import { PointTicket } from '../points/PointParts';
+import points from '../points/points.module.css';
 import type { Role } from '@/lib/auth/role';
 import { listMyApplications } from '@/lib/creator/applications';
 import { createServerSupabase } from '@/lib/supabase/server';
@@ -23,7 +25,7 @@ const dateTime = (iso: string | undefined | null) =>
 const ROLES: readonly Role[] = ['user', 'creator', 'admin'];
 
 /**
- * A02 내 계정: Auth 서버·profiles에서 확인한 값과 본인 모의 잔액(10회차, 지갑 행이 없으면 0P).
+ * A02 내 계정: 맨 위 포인트 이용권(11-3B, 충전·내역) → 제작자 구역 → 계정 정보 → 로그아웃.
  * 11-1회차: 역할 아래에 ‘제작자’ 구역(신청 전·검토 중·반려·제작자). 역할은 요청마다 DB에서 다시 읽어
  * 승인 직후 같은 세션에서 새로고침하면 바로 ‘제작자’가 된다.
  */
@@ -45,7 +47,18 @@ export async function AccountView({ applied = false }: { applied?: boolean }) {
   return (
     <main className={ui.main}>
       <h1 className={ui.h1}>내 계정</h1>
-      <section className={styles.card} aria-label="계정 정보">
+      <div className={points.accountTicket}>
+        <PointTicket balance={balance.ok ? balance.data : null} fine="구매·충전·적립 기록은 포인트 내역에서 볼 수 있어요">
+          <Link href={CHARGE_PATH} className={ui.button}>
+            충전하기
+          </Link>
+          <Link href={WALLET_PATH} className={points.textLink}>
+            포인트 내역 →
+          </Link>
+        </PointTicket>
+      </div>
+      {role && <CreatorSection role={role} applications={applications.ok ? applications.data : null} justApplied={applied} />}
+      <section className={styles.card} aria-label="계정 정보" style={{ marginTop: 'var(--s5)' }}>
         <dl className={styles.facts}>
           <div>
             <dt>이메일</dt>
@@ -60,10 +73,6 @@ export async function AccountView({ applied = false }: { applied?: boolean }) {
             <dd>{providers || '—'}</dd>
           </div>
           <div>
-            <dt>모의 포인트</dt>
-            <dd>{balance.ok ? pointsText(balance.data) : '확인하지 못했어요'}</dd>
-          </div>
-          <div>
             <dt>가입일</dt>
             <dd>{dateTime(user.created_at)}</dd>
           </div>
@@ -72,9 +81,7 @@ export async function AccountView({ applied = false }: { applied?: boolean }) {
             <dd>{dateTime(user.last_sign_in_at)}</dd>
           </div>
         </dl>
-        <p className={styles.note}>모의 포인트는 실제 돈이 아니에요. 시연 계정에만 한 번 지급되고, 충전 화면은 없어요.</p>
       </section>
-      {role && <CreatorSection role={role} applications={applications.ok ? applications.data : null} justApplied={applied} />}
       <form action={signOutAction} className={styles.actions}>
         <button type="submit" className={ui.button}>
           로그아웃

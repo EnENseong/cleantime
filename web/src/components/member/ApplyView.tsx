@@ -7,6 +7,7 @@ import { normalizeAreaIds, parseAreaParam, selectionHref } from '@/lib/catalog/s
 import type { PackDetail } from '@/lib/catalog/types';
 import { todayInSeoul } from '@/lib/date';
 import { applyHref, applyTitle, defaultCycle, monthDay, pointsText, weekendShortcut } from '@/lib/member/apply';
+import { readSingleFill, type SingleFill } from '@/lib/member/return-fill';
 import { getMyBalance, getMyPurchase } from '@/lib/member/purchases';
 import { getMyScheduleByRoutine, type MemberSchedule } from '@/lib/member/schedules';
 import { createServerSupabase, getSessionUser } from '@/lib/supabase/server';
@@ -24,7 +25,7 @@ const areaNames = (pack: PackDetail, ids: readonly string[]) =>
  * U04 일정 등록 (회원 전용). 이미 담은 루틴이면 저장된 구성을 보여 준다 (R05).
  * 10회차 유료: 결제 전에는 요약과 본인 잔액만 읽는다(본문은 받지 않음). 확정은 구매 함수 한 번.
  */
-export async function ApplyView({ id, areasParam, deviceParam, reapplyParam }: { id: string; areasParam: Param; deviceParam?: Param; reapplyParam?: Param }) {
+export async function ApplyView({ id, areasParam, deviceParam, reapplyParam, query = {} }: { id: string; areasParam: Param; deviceParam?: Param; reapplyParam?: Param; query?: Record<string, Param> }) {
   const user = await getSessionUser();
   const raw = Array.isArray(areasParam) ? areasParam.join(',') : (areasParam ?? '');
   const device = parseDevice(deviceParam);
@@ -39,7 +40,7 @@ export async function ApplyView({ id, areasParam, deviceParam, reapplyParam }: {
   if (pack.category === 'bundle') {
     return (
       <main className={ui.main}>
-        <BundleApplyView pack={pack} deviceParam={deviceParam} reapplyParam={reapplyParam} />
+        <BundleApplyView pack={pack} deviceParam={deviceParam} reapplyParam={reapplyParam} fillParam={query.fill} />
       </main>
     );
   }
@@ -66,14 +67,14 @@ export async function ApplyView({ id, areasParam, deviceParam, reapplyParam }: {
         ) : pack.areas.length > 0 && areaIds.length === 0 ? (
           <NeedAreas backHref={backHref} />
         ) : (
-          <NewSchedule pack={pack} areaIds={areaIds} backHref={backHref} balance={balance?.ok ? balance.data : null} />
+          <NewSchedule pack={pack} areaIds={areaIds} backHref={backHref} balance={balance?.ok ? balance.data : null} prefill={paid ? readSingleFill(query) : null} />
         )}
       </div>
     </main>
   );
 }
 
-function NewSchedule({ pack, areaIds, backHref, balance }: { pack: PackDetail; areaIds: string[]; backHref: string; balance: number | null }) {
+function NewSchedule({ pack, areaIds, backHref, balance, prefill }: { pack: PackDetail; areaIds: string[]; backHref: string; balance: number | null; prefill: SingleFill | null }) {
   const today = todayInSeoul();
   const names = areaNames(pack, areaIds);
   const paid = pack.pricePoints > 0;
@@ -86,6 +87,7 @@ function NewSchedule({ pack, areaIds, backHref, balance }: { pack: PackDetail; a
         </h1>
         {names.length > 0 && <p className={styles.areas}>고른 곳 {names.length}곳 · {names.join(', ')}</p>}
         {paid && <p className={styles.areas}>추가될 일정 1개 · 구매하면 전체 준비물 {pack.supplyCount}가지와 방법 {pack.stepCount}단계가 열려요</p>}
+        {prefill && <p className={styles.hint} role="status">충전 전에 고른 날짜·주기를 불러왔어요. 가격과 잔액은 지금 기준으로 다시 확인했어요.</p>}
       </div>
       <ApplyForm
         packId={pack.id}
@@ -99,6 +101,7 @@ function NewSchedule({ pack, areaIds, backHref, balance }: { pack: PackDetail; a
         cancelHref={backHref}
         price={pack.pricePoints}
         balance={paid ? balance : null}
+        prefill={prefill}
       />
     </section>
   );
