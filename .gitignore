@@ -38,6 +38,8 @@ coverage/
 !/docs/05-design-preview.html
 !/docs/05-design-system.md
 !/docs/landing-scroll-v3-2.html
+# 12-N: README 대표 화면(비회원·시연 화면만, 계정 정보 없음)
+!/docs/screenshots/
 
 # 운영용 SQL(실제 계정 식별값으로 포인트 지급·발행) — 로컬에만 둔다
 /web/supabase/ops/

@@ -75,7 +75,7 @@ export function ResetView({ next, verifiedEmail }: Props) {
             {step === 'code' && (
               <OtpStep
                 email={email}
-                hint={`메일의 숫자 6자리는 ${OTP_TTL_MINUTES}분 동안 쓸 수 있어요. 메일이 안 보이면 스팸함도 확인해 주세요.`}
+                hint={`메일의 숫자 6자리는 ${OTP_TTL_MINUTES}분 동안 쓸 수 있어요. 인증번호가 도착하지 않았다면 스팸메일함도 확인해 주세요.`}
                 submitLabel="인증번호 확인"
                 verify={(code) => verifyResetCodeAction(email, code)}
                 resend={() => sendResetCodeAction(email)}
