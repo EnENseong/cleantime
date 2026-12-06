@@ -86,3 +86,16 @@ describe('비밀번호 재설정 (12-L)', () => {
     expect(decideRoute('/login/reset', '', false)).toEqual({ type: 'next' });
   });
 });
+
+describe('인증번호 화면 스팸메일함 안내 (12-N)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const NOTE = '인증번호가 도착하지 않았다면 스팸메일함도 확인해 주세요.';
+
+  it('가입·비밀번호 재설정 인증번호 단계가 같은 안내를 보여야 한다', () => {
+    for (const file of ['SignupVerify.tsx', 'ResetView.tsx']) {
+      const source = readFileSync(join(__dirname, '../../components/auth', file), 'utf8');
+      expect(source, file).toContain(NOTE);
+    }
+  });
+});

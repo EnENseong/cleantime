@@ -26,7 +26,7 @@ export function SignupVerify({ email, next, unconfirmed, sendError, resendIn, on
         hint={
           <>
             {unconfirmed ? '이 이메일의 가입 인증이 아직 끝나지 않아 새 인증번호를 보냈어요. ' : ''}
-            메일의 숫자 6자리는 {OTP_TTL_MINUTES}분 동안 쓸 수 있어요. 메일이 안 보이면 스팸함도 확인해 주세요.
+            메일의 숫자 6자리는 {OTP_TTL_MINUTES}분 동안 쓸 수 있어요. 인증번호가 도착하지 않았다면 스팸메일함도 확인해 주세요.
             {!unconfirmed && ' 이미 가입한 이메일이면 메일이 가지 않아요. 로그인하거나 비밀번호를 찾아 주세요.'}
           </>
         }
