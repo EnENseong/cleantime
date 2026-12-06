@@ -119,7 +119,7 @@ describe('로그인 폼 검증과 오류 문구', async () => {
 
   it('Supabase 오류 코드를 사용자 문구로 바꿔야 한다', () => {
     expect(authErrorMessage('invalid_credentials', 'login')).toContain('맞지 않아요');
-    expect(authErrorMessage('email_not_confirmed', 'login')).toContain('확인 메일');
+    expect(authErrorMessage('email_not_confirmed', 'login')).toContain('인증번호');
     expect(authErrorMessage('something_new', 'signup')).toContain('가입하지 못했어요');
     expect(parseAuthMode('signup')).toBe('signup');
     expect(parseAuthMode(['x'])).toBe('login');
@@ -187,12 +187,10 @@ describe('11-1회차 제작자 신청 /account/creator · /admin/creators', () =
   });
 });
 
-describe('이메일 가입 사전 안내 (12-F)', async () => {
-  const { SIGNUP_EMAIL_NOTE } = await import('./form');
+describe('가입 제한 안내 제거 (12-L)', async () => {
+  const form = await import('./form');
 
-  it('메일 제한과 Google 대안을 알리되 모두 가입된다고 단정하지 않아야 한다', () => {
-    expect(SIGNUP_EMAIL_NOTE).toContain('일부 이메일 주소');
-    expect(SIGNUP_EMAIL_NOTE).toContain('Google로 계속하기');
-    expect(SIGNUP_EMAIL_NOTE).not.toMatch(/누구나|모든/);
+  it('SMTP 연결 뒤에는 일부 주소만 된다는 사전 안내가 없어야 한다', () => {
+    expect('SIGNUP_EMAIL_NOTE' in form).toBe(false);
   });
 });

@@ -11,7 +11,7 @@ export default function LoginPage({ searchParams }: PageProps<'/login'>) {
   return (
     <Suspense fallback={<main className={ui.main} aria-busy="true" />}>
       {searchParams.then((sp) => (
-        <LoginView next={sp.next} mode={sp.mode} error={sp.error} />
+        <LoginView next={sp.next} mode={sp.mode} error={sp.error} notice={sp.notice} />
       ))}
     </Suspense>
   );

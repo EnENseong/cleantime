@@ -101,7 +101,7 @@ export default function PrivacyPage() {
           </div>
           <div>
             <dt>Google</dt>
-            <dd>‘Google로 계속하기’를 고른 경우의 로그인 확인</dd>
+            <dd>‘Google로 계속하기’를 고른 경우의 로그인 확인, 가입·비밀번호 재설정 인증번호 메일 발송(Gmail)</dd>
           </div>
         </dl>
         <p className={styles.fine}>

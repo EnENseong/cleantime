@@ -56,14 +56,15 @@ grant execute on function pg_temp.bal(uuid), pg_temp.n(uuid, text) to authentica
 ---------------------------------------------------------------------------
 -- ① 신규 가입 500P · 재로그인/Google 연결 0P · 보상 실패해도 가입 성공 · 기존 회원 소급 없음
 ---------------------------------------------------------------------------
-insert into auth.users (id, email) values
-  (pg_temp.u('c01'), 's113a-c1@example.invalid'), (pg_temp.u('c02'), 's113a-c2@example.invalid'),
-  (pg_temp.u('101'), 's113a-m1@example.invalid'), (pg_temp.u('102'), 's113a-m2@example.invalid'),
-  (pg_temp.u('b01'), 's113a-b1@example.invalid'), (pg_temp.u('b02'), 's113a-b2@example.invalid'),
-  (pg_temp.u('201'), 's113a-k@example.invalid'), (pg_temp.u('202'), 's113a-l@example.invalid'),
-  (pg_temp.u('d01'), 's113a-d1@example.invalid'), (pg_temp.u('d02'), 's113a-d2@example.invalid'),
-  (pg_temp.u('d03'), 's113a-d3@example.invalid'), (pg_temp.u('a01'), 's113a-a@example.invalid'),
-  (pg_temp.u('e01'), 's113a-g@example.invalid');
+-- 12-L: 가입 보상은 인증된 회원에게만 → 시험 회원은 인증된 채로 만든다(Google 가입과 같은 경로)
+insert into auth.users (id, email, email_confirmed_at) values
+  (pg_temp.u('c01'), 's113a-c1@example.invalid', now()), (pg_temp.u('c02'), 's113a-c2@example.invalid', now()),
+  (pg_temp.u('101'), 's113a-m1@example.invalid', now()), (pg_temp.u('102'), 's113a-m2@example.invalid', now()),
+  (pg_temp.u('b01'), 's113a-b1@example.invalid', now()), (pg_temp.u('b02'), 's113a-b2@example.invalid', now()),
+  (pg_temp.u('201'), 's113a-k@example.invalid', now()), (pg_temp.u('202'), 's113a-l@example.invalid', now()),
+  (pg_temp.u('d01'), 's113a-d1@example.invalid', now()), (pg_temp.u('d02'), 's113a-d2@example.invalid', now()),
+  (pg_temp.u('d03'), 's113a-d3@example.invalid', now()), (pg_temp.u('a01'), 's113a-a@example.invalid', now()),
+  (pg_temp.u('e01'), 's113a-g@example.invalid', now());
 update public.profiles set role = 'creator' where id in (pg_temp.u('c01'), pg_temp.u('c02'));
 update public.profiles set role = 'admin' where id = pg_temp.u('a01');
 insert into public.creator_terms_agreements (user_id, terms_version, agreed_at, source)
@@ -93,7 +94,7 @@ select '① Google 연결·재로그인·가입 보상 재호출: 추가 0P(dupl
 
 -- 보상 처리가 실패해도 가입은 성공(프로필 생성), 보상만 없음
 alter table public.point_ledger add constraint zz_block_signup check (kind <> 'signup_bonus') not valid;
-insert into auth.users (id, email) values (pg_temp.u('301'), 's113a-x@example.invalid');
+insert into auth.users (id, email, email_confirmed_at) values (pg_temp.u('301'), 's113a-x@example.invalid', now());
 alter table public.point_ledger drop constraint zz_block_signup;
 insert into r (name, ok, detail)
 select '① 가입 보상 실패 → 가입·프로필은 성공, 지급 0·원장 0',

@@ -2,6 +2,6 @@
 export const PRIVACY_PATH = '/privacy';
 export const PRIVACY_EFFECTIVE_DATE = '2026년 12월 5일';
 export const PRIVACY_OPERATOR = '청소때 운영자(실전웹서비스개발 기말 프로젝트)';
-export const PRIVACY_CONTACT_EMAIL = 'strongbone00@gmail.com';
+export const PRIVACY_CONTACT_EMAIL = 'cheongsottae@gmail.com';
 /** 삭제 요청을 받은 뒤 처리 기한(일) */
 export const PRIVACY_DELETE_DAYS = 30;
