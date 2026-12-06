@@ -18,7 +18,7 @@ describe('개인정보처리방침 경로', () => {
   });
 
   it('문의 이메일과 삭제 기한이 확정값이어야 한다', () => {
-    expect(PRIVACY_CONTACT_EMAIL).toMatch(/^[^@\s]+@[^@\s]+\.[a-z]+$/);
+    expect(PRIVACY_CONTACT_EMAIL).toBe('cheongsottae@gmail.com'); // 12-L 서비스 문의처
     expect(PRIVACY_DELETE_DAYS).toBe(30);
   });
 });

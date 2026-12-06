@@ -1,0 +1,106 @@
+/* 12-L 인증번호: 입력란 하나 위에 여섯 칸 그림 */
+.otp {
+  position: relative;
+  max-width: 360px;
+}
+
+.cells {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  pointer-events: none;
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  border: var(--line-box);
+  border-radius: var(--r-row);
+  background: var(--c-label);
+  color: var(--c-ink);
+  font: 700 26px/1 var(--f-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.cell[data-filled] {
+  background: var(--c-sub);
+}
+
+.cell[data-active] {
+  border-color: var(--c-focus);
+}
+
+/* 포커스 표시: 칸 묶음 전체(여섯 자리가 다 차도 보인다) */
+.otp:focus-within {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.cell[data-active]::after {
+  content: '';
+  width: 2px;
+  height: 26px;
+  background: var(--c-ink);
+  animation: caret 1s steps(1) infinite;
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell[data-active]::after {
+    animation: none;
+  }
+}
+
+.otp[data-invalid] .cell {
+  border-color: var(--c-overdue);
+}
+
+/* 실제 입력란: 칸 전체를 덮고 글자는 숨긴다(칸이 숫자를 보여 줌). 눌러도 입력란에 포커스가 간다.
+   .otp .input = 로그인 폼의 `.field input` 기본 모양보다 우선 */
+.otp .input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px; /* iOS 확대 방지 */
+  letter-spacing: 0;
+  opacity: 1;
+  outline: none;
+  z-index: 1;
+}
+
+.otp .input::selection {
+  background: transparent;
+}
+
+.resend {
+  min-height: 44px;
+  padding: 0 var(--s2);
+  border: 0;
+  background: none;
+  color: var(--c-ink);
+  font: 700 15px var(--f-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.resend:disabled {
+  color: var(--c-mute);
+  text-decoration: none;
+  cursor: default;
+}

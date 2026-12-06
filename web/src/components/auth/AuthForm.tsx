@@ -1,12 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useEffect, useId, useRef } from 'react';
+import { useActionState, useEffect, useId, useRef, useState } from 'react';
 import { signInAction, signUpAction } from '@/app/login/actions';
 import { INITIAL_AUTH_STATE, PASSWORD_MIN, type AuthMode } from '@/lib/auth/form';
 import { loginHref } from '@/lib/auth/redirect';
+import { resetHref } from '@/lib/auth/recovery';
 import ui from '../ui.module.css';
 import styles from './auth.module.css';
+import { PasswordInput } from './PasswordInput';
+import { SignupVerify } from './SignupVerify';
 
 interface Props {
   mode: AuthMode;
@@ -22,6 +25,8 @@ export function AuthForm({ mode, next }: Props) {
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const isSignup = mode === 'signup';
+  // 12-L ‘이메일 주소 수정’: 그 인증 단계(state)를 닫고 같은 폼으로. 다시 제출하면 새 state가 와서 다시 열린다
+  const [closed, setClosed] = useState<typeof state | null>(null);
 
   // 오류가 돌아오면 고칠 칸으로 포커스
   useEffect(() => {
@@ -29,7 +34,22 @@ export function AuthForm({ mode, next }: Props) {
     (state.fieldErrors.email ? emailRef : passwordRef).current?.focus();
   }, [state]);
 
-  if (state.status === 'confirm') return <ConfirmSent email={state.email ?? ''} next={next} />;
+  useEffect(() => {
+    if (closed === state) emailRef.current?.focus();
+  }, [closed, state]);
+
+  if (state.status === 'confirm' && closed !== state) {
+    return (
+      <SignupVerify
+        email={state.email ?? ''}
+        next={next}
+        unconfirmed={state.unconfirmed}
+        sendError={state.sendError}
+        resendIn={state.resendIn}
+        onEditEmail={() => setClosed(state)}
+      />
+    );
+  }
 
   const emailError = state.fieldErrors.email;
   const passwordError = state.fieldErrors.password;
@@ -54,21 +74,25 @@ export function AuthForm({ mode, next }: Props) {
         </div>
         <div className={styles.field}>
           <label htmlFor={`${id}-password`}>비밀번호</label>
-          <input
-            ref={passwordRef}
+          <PasswordInput
+            inputRef={passwordRef}
             id={`${id}-password`}
             name="password"
-            type="password"
             autoComplete={isSignup ? 'new-password' : 'current-password'}
             aria-invalid={Boolean(passwordError)}
             aria-describedby={[isSignup ? `${id}-password-hint` : '', passwordError ? `${id}-password-error` : ''].filter(Boolean).join(' ') || undefined}
           />
           {isSignup && <span className={styles.hint} id={`${id}-password-hint`}>{PASSWORD_MIN}자 이상</span>}
           {passwordError && <p className={styles.error} id={`${id}-password-error`}>{passwordError}</p>}
+          {!isSignup && (
+            <Link className={styles.forgot} href={resetHref(next)}>
+              비밀번호를 잊으셨나요?
+            </Link>
+          )}
         </div>
         {state.formError && <p className={styles.formError} role="alert">{state.formError}</p>}
         <button type="submit" className={`${ui.button} ${styles.submit}`} disabled={pending} aria-disabled={pending} aria-busy={pending}>
-          {pending ? (isSignup ? '가입하는 중…' : '로그인하는 중…') : isSignup ? '가입하기' : '로그인'}
+          {pending ? (isSignup ? '인증번호 보내는 중…' : '로그인하는 중…') : isSignup ? '인증번호 받기' : '로그인'}
         </button>
       </form>
       <p className={styles.switch}>
@@ -76,21 +100,5 @@ export function AuthForm({ mode, next }: Props) {
         <Link href={loginHref(next, isSignup ? 'login' : 'signup')}>{isSignup ? '로그인' : '가입하기'}</Link>
       </p>
     </>
-  );
-}
-
-function ConfirmSent({ email, next }: { email: string; next: string | null }) {
-  return (
-    <div className={styles.confirm} role="status">
-      <h2>확인 메일을 보냈어요</h2>
-      <p>
-        <b>{email}</b>로 보낸 메일의 링크를 <b>이 브라우저에서</b> 열면 로그인되고
-        {next ? ' 고르던 화면으로' : ' 내 일정으로'} 돌아와요.
-      </p>
-      <p className={styles.hint}>메일 확인을 마친 뒤 아래에서 로그인해도 같은 곳으로 돌아가요. 메일이 오지 않으면 이미 가입된 이메일일 수 있어요.</p>
-      <Link className={ui.button} href={loginHref(next)}>
-        로그인으로
-      </Link>
-    </div>
   );
 }
