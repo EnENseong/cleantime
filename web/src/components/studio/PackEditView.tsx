@@ -33,12 +33,12 @@ export async function PackEditView({ id }: { id: string | undefined }) {
 
   // 11-1회차: 편집 주소로 바로 들어와도 현재 약관 동의 전이면 편집기 대신 동의 안내(동의하면 같은 주소에서 편집기가 열린다)
   const gate = await studioTermsGate(session.user.id, 'edit');
-  if (gate) return <Shell title={id ? '청소 팩 수정' : '새 청소 팩'}>{gate}</Shell>;
+  if (gate) return <Shell title={id ? '청소법 고치기' : '새 청소법 작성'}>{gate}</Shell>;
 
   if (!id) {
     const newId = crypto.randomUUID();
     return (
-      <Shell title="새 청소 팩">
+      <Shell title="새 청소법 작성">
         <PackEditor key={newId} packId={newId} initial={emptyForm()} imageUrl={null} isNew />
       </Shell>
     );
@@ -58,7 +58,7 @@ export async function PackEditView({ id }: { id: string | undefined }) {
   if (!result.data) {
     return (
       <Shell title="팩을 찾을 수 없어요">
-        <p className={ui.dashedBox}>제작 공간에서 다시 골라 주세요.</p>
+        <p className={ui.dashedBox}>내가 만든 청소법에서 다시 골라 주세요.</p>
       </Shell>
     );
   }
@@ -66,7 +66,7 @@ export async function PackEditView({ id }: { id: string | undefined }) {
   if (!isEditable(result.data.status)) redirect(`/studio/packs/${result.data.id}`);
 
   return (
-    <Shell title={result.data.status === 'rejected' ? '반려된 팩 고치기' : '청소 팩 이어서 쓰기'}>
+    <Shell title={result.data.status === 'rejected' ? '반려된 청소법 고치기' : '청소법 이어서 작성'}>
       {result.data.status === 'rejected' && <RejectNotice reason={result.data.rejectReason} revision={result.data.revision} />}
       {/* 숨겨 둔 이전 화면(React Activity)의 입력 상태를 다른 팩·더 새로 저장된 내용에 재사용하지 않게 key로 새로 만든다 */}
       <PackEditor
@@ -96,7 +96,7 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className={ui.main}>
       <Link href="/studio" className={ui.back}>
-        ← 제작 공간
+        ← 내가 만든 청소법
       </Link>
       <h1 className={ui.h1}>{title}</h1>
       {children}

@@ -8,7 +8,7 @@ import styles from './AppHeader.module.css';
 interface Props {
   pathname: string | null;
   signedIn: boolean;
-  /** 8회차: 제작자에게만 ‘제작 공간’ */
+  /** 8회차: 제작자에게만 ‘제작 공간’(12-K: ‘내 청소법’) */
   creator?: boolean;
   /** 9회차: 운영자에게만 ‘심사’ (12-J: 팩 심사만. 지난 제작자 신청은 심사 목록 아래 읽기 전용 링크) */
   admin?: boolean;
@@ -30,7 +30,7 @@ export function NavLinks({ pathname, signedIn, creator = false, admin = false }:
       </Link>
       {creator && (
         <Link href="/studio" aria-current={current('/studio')}>
-          제작 공간
+          내 청소법
         </Link>
       )}
       {admin && (

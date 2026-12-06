@@ -43,7 +43,7 @@ export function parseReviewForm(form: FormData): ReviewInput | null {
 export function validateReview(input: ReviewInput): ReviewErrors {
   if (input.decision === 'rejected') {
     const reason = input.reason.trim();
-    if (!reason) return { reason: '반려 사유를 적어 주세요. 제작자가 제작 공간에서 그대로 읽고 고쳐요.' };
+    if (!reason) return { reason: '반려 사유를 적어 주세요. 제작자가 ‘내가 만든 청소법’에서 그대로 읽고 고쳐요.' };
     if (reason.length > REASON_MAX) return { reason: `반려 사유는 ${REASON_MAX}자까지 적을 수 있어요.` };
     return {};
   }

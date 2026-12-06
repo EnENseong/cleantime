@@ -22,7 +22,7 @@ export async function SalesView() {
   return (
     <main className={ui.main}>
       <Link href="/studio" className={ui.back}>
-        ← 제작 공간
+        ← 내가 만든 청소법
       </Link>
       <h1 className={ui.h1}>판매·적립</h1>
       <p className={points.lead}>

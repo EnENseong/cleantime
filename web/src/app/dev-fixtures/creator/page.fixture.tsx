@@ -16,7 +16,7 @@ import type { CreatorPack } from '@/lib/studio/packs';
 
 /**
  * 12-J 제작자 전환·제작·심사 화면을 예시 데이터로(원격 읽기·쓰기 0, 버튼은 실제 서버 액션이라 세션이 없으면 로그인으로 간다).
- * ?view=account&role=user|creator|admin · switch[&old=1] · studio[&welcome=1] · studio-empty · edit · edit-new · pack&status=… ·
+ * ?view=account&role=user|creator|admin[&count=N|fail] · switch[&old=1] · studio[&welcome=1] · studio-empty · edit · edit-new · pack&status=… ·
  *  reviews[&tab=approved|rejected] · reviews-empty · review[&paid=1|&past=1]
  */
 const base: CreatorPack = {
@@ -93,7 +93,7 @@ export default function CreatorFixture({ searchParams }: { searchParams: Promise
               <div className={points.accountTicket}>
                 <PointTicket balance={9500} fine="구매·충전·적립 기록은 포인트 내역에서 볼 수 있어요" />
               </div>
-              <CreatorSection role={role} />
+              <CreatorSection role={role} packCount={one(sp.count) === 'fail' ? null : Number(one(sp.count) || PACKS.length)} />
             </main>
           );
         }
